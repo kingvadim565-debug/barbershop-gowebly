@@ -1,5 +1,5 @@
 import { body, fail, handleError, ok } from "@/lib/api";
-import { requireAdmin, toPublic } from "@/lib/auth";
+import { requireAdmin, toAdminView } from "@/lib/auth";
 import { mutate, readDB } from "@/lib/db";
 import type { Role } from "@/lib/types";
 
@@ -14,7 +14,7 @@ export async function GET() {
       const spent = bookings
         .filter((b) => b.status === "completed")
         .reduce((sum, b) => sum + b.price, 0);
-      return { ...toPublic(u), bookingsCount: bookings.length, spent };
+      return { ...toAdminView(u), bookingsCount: bookings.length, spent };
     });
     return ok({ users });
   } catch (error) {
@@ -38,7 +38,7 @@ export async function PATCH(req: Request) {
       return user;
     });
 
-    return ok({ user: toPublic(updated) });
+    return ok({ user: toAdminView(updated) });
   } catch (error) {
     return handleError(error);
   }

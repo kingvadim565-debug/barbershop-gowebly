@@ -84,6 +84,8 @@ export default async function LoginPage() {
             <span className="text-gold-3">admin@gowebly.pl</span>
             <br />
             Hasło do obu: <span className="text-gold-3">{DEMO_PASSWORD}</span>
+            <br />
+            Nie wpisuj prawdziwych danych: do panelu może tu wejść każdy.
           </p>
         </div>
       </section>

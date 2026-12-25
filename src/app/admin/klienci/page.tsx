@@ -1,5 +1,5 @@
 import { ClientsTable, type ClientRow } from "@/components/admin/clients-table";
-import { toPublic } from "@/lib/auth";
+import { toAdminView } from "@/lib/auth";
 import { readDB } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export default async function AdminClientsPage() {
     .map((user) => {
       const bookings = db.bookings.filter((b) => b.userId === user.id);
       return {
-        ...toPublic(user),
+        ...toAdminView(user),
         bookingsCount: bookings.length,
         spent: bookings
           .filter((b) => b.status === "completed")

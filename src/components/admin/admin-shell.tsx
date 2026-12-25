@@ -102,7 +102,7 @@ export function AdminShell({
               <Button
                 variant="outline"
                 size="sm"
-                className="size-9 px-0"
+                className="size-9 px-0!"
                 onClick={() => setOpen(true)}
                 aria-label="Otwórz menu"
               >

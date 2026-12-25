@@ -20,7 +20,7 @@ export async function POST(req: Request) {
 
     // Brak skonfigurowanej bramki SMS -> kod wraca do UI w trybie demo.
     const smsConfigured = Boolean(process.env.SMS_API_KEY);
-    if (!smsConfigured) console.info(`[OTP] ${normalized} -> ${code}`);
+    if (!smsConfigured) console.info(`[OTP] ${code}`);
 
     return ok({ sent: true, demoCode: smsConfigured ? null : code });
   } catch (error) {

@@ -138,6 +138,17 @@ export async function createUser(input: UpsertInput): Promise<User> {
   });
 }
 
+/**
+ * Widok konta w panelu. Hasło do panelu jest na stronie pokazowej jawne, więc
+ * e-mail i telefon widać tylko przy kontach przykładowych, nigdy przy gościach.
+ */
+export function toAdminView(user: User): PublicUser {
+  const example = /^usr-(admin|demo|\d+)$/.test(user.id);
+  return example
+    ? toPublic(user)
+    : { ...toPublic(user), email: "ukryty w pokazie", phone: null };
+}
+
 /** Loguje przez dostawcę zewnętrznego: łączy po e-mailu albo tworzy konto. */
 export async function upsertOAuthUser(input: {
   provider: AuthProvider;

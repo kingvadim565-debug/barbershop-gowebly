@@ -537,7 +537,7 @@ function StepSummary({
     <div>
       <h2 className="display text-3xl">Dane kontaktowe</h2>
       <p className="mt-2 text-sm text-muted">
-        Potrzebujemy ich, żeby potwierdzić wizytę i przypomnieć o niej dzień wcześniej.
+        To strona pokazowa, więc wizyta jest próbna. Telefonu i e-maila nie zapisujemy.
       </p>
 
       {!user && (
@@ -683,7 +683,7 @@ function Confirmation({ booking }: { booking: BookingWithRelations }) {
 
       <h2 className="mt-8 display text-4xl">Termin zaklepany</h2>
       <p className="mt-3 text-sm text-muted">
-        Potwierdzenie wysłaliśmy na Twój adres. Numer rezerwacji:{" "}
+        To rezerwacja próbna, nikt jej nie zrealizuje. Numer:{" "}
         <strong className="text-gold">{booking.code}</strong>
       </p>
 

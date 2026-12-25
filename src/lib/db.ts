@@ -27,8 +27,21 @@ const DB_FILE = path.join(DATA_DIR, "db.json");
  * aplikacja działa poprawnie także wtedy, gdy dysk jest niezapisywalny —
  * traci wtedy trwałość między zimnymi startami, ale nie przestaje działać.
  */
-let cache: DB | null = null;
-let queue: Promise<unknown> = Promise.resolve();
+
+interface Store {
+  cache: DB | null;
+  loading: Promise<DB> | null;
+  queue: Promise<unknown>;
+}
+
+// Next.js trzyma strony i trasy API w osobnych kopiach modułów. Wspólny stan
+// musi więc leżeć w globalThis — inaczej panel nie widzi rezerwacji z API.
+const holder = globalThis as unknown as { barberStore?: Store };
+const store = (holder.barberStore ??= {
+  cache: null,
+  loading: null,
+  queue: Promise.resolve(),
+});
 let persistenceWarned = false;
 
 async function seedFresh(): Promise<DB> {
@@ -64,24 +77,28 @@ async function persist(db: DB): Promise<void> {
 }
 
 export async function readDB(): Promise<DB> {
-  if (!cache) cache = await load();
-  return cache;
+  if (!store.cache) {
+    // Jedno wspólne wczytanie, także gdy pierwsze żądania przyjdą równocześnie.
+    store.loading ??= load();
+    store.cache = await store.loading;
+  }
+  return store.cache;
 }
 
 export async function writeDB(db: DB): Promise<void> {
-  cache = db;
+  store.cache = db;
   await persist(db);
 }
 
 /** Serializuje zapisy, żeby równoległe żądania nie nadpisywały się nawzajem. */
 export function mutate<T>(fn: (db: DB) => T | Promise<T>): Promise<T> {
-  const next = queue.then(async () => {
+  const next = store.queue.then(async () => {
     const db = await readDB();
     const result = await fn(db);
     await writeDB(db);
     return result;
   });
-  queue = next.catch(() => undefined);
+  store.queue = next.catch(() => undefined);
   return next;
 }
 

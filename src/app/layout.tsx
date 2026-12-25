@@ -23,27 +23,19 @@ const yellowtail = Yellowtail({
   display: "swap",
 });
 
+// Strona pokazowa: ukryta przed Google, żeby nie brał GoWebly za barbershop.
 export const metadata: Metadata = {
-  metadataBase: new URL("https://gowebly.pl"),
+  metadataBase: new URL("https://barbershop.gowebly.pl"),
   title: {
-    default: "GoWebly — Barber Club w Warszawie",
-    template: "%s · GoWebly",
+    default: "Barber Club — strona pokazowa",
+    template: "%s · Barber Club",
   },
   description:
-    "GoWebly Barber Club — strzyżenie, broda i rytuały pielęgnacyjne w centrum Warszawy. Rezerwacja online w 30 sekund, terminy, które się trzymają.",
-  keywords: [
-    "barber",
-    "barbershop",
-    "Warszawa",
-    "strzyżenie męskie",
-    "broda",
-    "fade",
-    "rezerwacja online",
-  ],
+    "Strona pokazowa barbershopu: rezerwacja online, profil klienta i panel właściciela. Projekt: GoWebly.",
+  robots: { index: false, follow: false },
   openGraph: {
-    title: "GoWebly — Barber Club",
-    description:
-      "Rzemiosło, precyzja i rezerwacja online. Umów wizytę w GoWebly Barber Club.",
+    title: "Barber Club — strona pokazowa",
+    description: "Rezerwacja online, profil klienta i panel właściciela. Projekt: GoWebly.",
     type: "website",
     locale: "pl_PL",
   },

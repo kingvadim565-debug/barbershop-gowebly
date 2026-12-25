@@ -200,7 +200,7 @@ export function Navbar() {
               <Button
                 variant={overHero ? "outlineLight" : "outline"}
                 size="sm"
-                className="size-9 px-0"
+                className="size-9 px-0!"
                 onClick={() => setMenuOpen(true)}
                 aria-label="Otwórz menu"
               >
@@ -224,7 +224,7 @@ export function Navbar() {
               <Button
                 variant="outlineLight"
                 size="sm"
-                className="size-9 px-0"
+                className="size-9 px-0!"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Zamknij menu"
               >

@@ -66,8 +66,9 @@ export async function POST(req: Request) {
         duration: service.duration,
         notes: payload.notes?.slice(0, 500) ?? "",
         customerName: payload.customerName?.trim() || user.name,
-        customerPhone: payload.customerPhone?.trim() || user.phone || "",
-        customerEmail: payload.customerEmail?.trim() || user.email || "",
+        // Strona pokazowa: panel jest otwarty dla każdego, więc kontaktu nie zapisujemy.
+        customerPhone: "",
+        customerEmail: "",
         rating: null,
         createdAt: new Date().toISOString(),
       };

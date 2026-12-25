@@ -27,7 +27,8 @@ export function Testimonials() {
           <SectionHeading
             eyebrow="Opinie"
             script="Mówią o nas"
-            title="1 232 klientów"
+            title="Nasi klienci"
+            description="Opinie przykładowe, napisane na potrzeby pokazu."
             align="center"
           />
         </Reveal>

@@ -82,10 +82,10 @@ export function Footer() {
               <li className="flex gap-3">
                 <Mail className="mt-0.5 size-4 shrink-0 text-gold" />
                 <a
-                  href="mailto:hello@gowebly.pl"
+                  href="mailto:kontakt@gowebly.pl"
                   className="transition-colors hover:text-gold"
                 >
-                  hello@gowebly.pl
+                  kontakt@gowebly.pl
                 </a>
               </li>
               <li className="flex gap-3">
@@ -100,16 +100,14 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-line-dark pt-8 text-xs text-muted-dark sm:flex-row">
-          <p>
-            © {new Date().getFullYear()} GoWebly Barber Club. Wszystkie prawa zastrzeżone.
+          <p className="text-center sm:text-left">
+            Strona pokazowa. Osoby, opinie, ceny i rezerwacje są przykładowe.
           </p>
-          <p className="flex gap-5">
-            <Link href="/#kontakt" className="transition-colors hover:text-gold">
-              Regulamin
-            </Link>
-            <Link href="/#kontakt" className="transition-colors hover:text-gold">
-              Polityka prywatności
-            </Link>
+          <p>
+            Projekt:{" "}
+            <a href="https://www.gowebly.pl/" className="transition-colors hover:text-gold">
+              GoWebly
+            </a>
           </p>
         </div>
       </div>
