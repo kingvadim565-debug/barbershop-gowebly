@@ -51,10 +51,10 @@ export function AdminShell({
             href={href}
             onClick={() => setOpen(false)}
             className={cn(
-              "display flex items-center gap-3 px-3.5 py-2.5 text-[0.7rem] tracking-[0.16em] transition-all duration-300",
+              "flex min-h-11 items-center gap-3 px-3.5 font-medium transition-colors duration-200",
               active
-                ? "bg-gold text-ink"
-                : "text-cream/60 hover:bg-ink-3 hover:text-gold",
+                ? "bg-ink text-paper"
+                : "text-muted hover:bg-mist hover:text-ink",
             )}
           >
             <Icon className="size-4" />
@@ -67,27 +67,24 @@ export function AdminShell({
 
   return (
     <div className="flex min-h-svh">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-line-dark bg-ink p-5 lg:flex">
-        <Logo tone="light" />
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-line bg-paper p-5 lg:flex">
+        <Logo className="px-3.5" />
 
         <div className="mt-10 flex-1">
-          <p className="display mb-3 px-3.5 text-[0.6rem] tracking-[0.24em] text-gold">
-            Zarządzanie
-          </p>
           {nav}
         </div>
 
-        <div className="space-y-1 border-t border-line-dark pt-4">
+        <div className="space-y-1 border-t border-line pt-4">
           <Link
             href="/"
-            className="flex items-center gap-3 px-3.5 py-2.5 text-sm text-cream/60 transition-colors hover:text-gold"
+            className="flex min-h-11 items-center gap-3 px-3.5 text-muted transition-colors hover:text-ink"
           >
             <ArrowUpRight className="size-4" />
             Zobacz stronę
           </Link>
           <button
             onClick={logout}
-            className="flex w-full items-center gap-3 px-3.5 py-2.5 text-sm text-red-400 transition-colors hover:bg-red-500/10"
+            className="flex min-h-11 w-full items-center gap-3 px-3.5 text-red-700 transition-colors hover:bg-red-700/8"
           >
             <LogOut className="size-4" />
             Wyloguj
@@ -96,33 +93,26 @@ export function AdminShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
-        <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-sand bg-paper/95 px-5 py-3.5 backdrop-blur-md lg:px-8">
+        <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-line bg-paper px-5 py-3 lg:px-8">
           <div className="flex items-center gap-3">
             <span className="lg:hidden">
               <Button
                 variant="outline"
                 size="sm"
-                className="size-9 px-0!"
+                className="size-11 px-0!"
                 onClick={() => setOpen(true)}
                 aria-label="Otwórz menu"
               >
-                <Menu className="size-4" />
+                <Menu className="size-5" />
               </Button>
             </span>
-            <div>
-              <p className="display text-[0.6rem] tracking-[0.24em] text-gold">
-                Panel administratora
-              </p>
-              <p className="display text-lg leading-tight">
-                {NAV.find((n) => n.href === pathname)?.label ?? "GoWebly"}
-              </p>
-            </div>
+            <p className="text-muted">Panel administratora</p>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
-              <p className="text-sm leading-tight">{user.name}</p>
-              <p className="text-[11px] text-muted">Administrator</p>
+              <p className="leading-tight font-medium">{user.name}</p>
+              <p className="text-sm text-muted">Administrator</p>
             </div>
             <Avatar src={user.image} name={user.name} size={36} />
           </div>
@@ -137,7 +127,7 @@ export function AdminShell({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-60 bg-ink/70 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-60 bg-ink/60 lg:hidden"
             onClick={() => setOpen(false)}
           >
             <motion.aside
@@ -145,19 +135,23 @@ export function AdminShell({
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ type: "spring", damping: 28, stiffness: 260 }}
-              className="flex h-full w-64 flex-col border-r border-line-dark bg-ink p-5"
+              className="flex h-full w-72 flex-col bg-paper p-5"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <Logo tone="light" compact />
-                <button onClick={() => setOpen(false)} aria-label="Zamknij menu">
-                  <X className="size-5 text-cream/60" />
+                <Logo className="px-3.5" />
+                <button
+                  onClick={() => setOpen(false)}
+                  aria-label="Zamknij menu"
+                  className="flex size-11 items-center justify-center"
+                >
+                  <X className="size-5" />
                 </button>
               </div>
               <div className="mt-8 flex-1">{nav}</div>
               <button
                 onClick={logout}
-                className="flex items-center gap-3 px-3.5 py-2.5 text-sm text-red-400"
+                className="flex min-h-11 items-center gap-3 px-3.5 text-red-700"
               >
                 <LogOut className="size-4" />
                 Wyloguj

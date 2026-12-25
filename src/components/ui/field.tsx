@@ -3,11 +3,10 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Pola w duchu formularza z papieru: prostokątne, z cienką ramką. */
 const control =
-  "w-full rounded-none border border-sand bg-paper px-4 text-sm text-ink " +
-  "placeholder:text-muted/65 transition-colors duration-200 " +
-  "hover:border-gold/60 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/15";
+  "w-full border border-line bg-paper px-4 text-base text-ink " +
+  "placeholder:text-muted/70 transition-colors duration-200 " +
+  "hover:border-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10";
 
 export function Field({
   label,
@@ -25,15 +24,15 @@ export function Field({
   return (
     <label className={cn("block", className)}>
       {label && (
-        <span className="display mb-2 block text-[0.68rem] tracking-[0.2em] text-muted">
+        <span className="mb-2 block text-sm font-medium">
           {label}
         </span>
       )}
       {children}
       {error ? (
-        <span className="mt-1.5 block text-xs text-red-700">{error}</span>
+        <span className="mt-1.5 block text-sm text-red-700">{error}</span>
       ) : hint ? (
-        <span className="mt-1.5 block text-xs text-muted">{hint}</span>
+        <span className="mt-1.5 block text-sm text-muted">{hint}</span>
       ) : null}
     </label>
   );

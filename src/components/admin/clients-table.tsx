@@ -52,7 +52,7 @@ export function ClientsTable({ initial }: { initial: ClientRow[] }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-4">
-        <p className="text-sm text-muted">
+        <p className="text-muted">
           {rows.length} {plural(rows.length, "konto", "konta", "kont")} w bazie
         </p>
         <div className="relative sm:w-72">
@@ -69,11 +69,11 @@ export function ClientsTable({ initial }: { initial: ClientRow[] }) {
       {visible.length === 0 ? (
         <EmptyState title="Brak wyników" description="Spróbuj innej frazy." />
       ) : (
-        <div className="overflow-hidden border border-sand">
+        <div className="border border-line">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
-              <thead className="border-b border-sand bg-cream/70">
-                <tr className="text-left display text-[0.6rem] tracking-[0.2em] text-muted">
+            <table className="w-full min-w-[860px]">
+              <thead className="border-b border-line bg-mist">
+                <tr className="text-left text-sm text-muted">
                   <th className="px-4 py-3 font-medium">Klient</th>
                   <th className="px-4 py-3 font-medium">Kontakt</th>
                   <th className="px-4 py-3 font-medium">Logowanie</th>
@@ -83,9 +83,9 @@ export function ClientsTable({ initial }: { initial: ClientRow[] }) {
                   <th className="px-4 py-3 text-right font-medium">Rola</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-sand">
+              <tbody className="divide-y divide-line">
                 {visible.map((row) => (
-                  <tr key={row.id} className="transition-colors hover:bg-cream/50">
+                  <tr key={row.id} className="transition-colors hover:bg-mist">
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
                         <Avatar src={row.image} name={row.name} size={34} />
@@ -94,13 +94,13 @@ export function ClientsTable({ initial }: { initial: ClientRow[] }) {
                     </td>
                     <td className="px-4 py-3.5 text-muted">
                       <p className="truncate">{row.email ?? "—"}</p>
-                      <p className="truncate text-xs">{row.phone ?? ""}</p>
+                      <p className="truncate text-sm">{row.phone ?? ""}</p>
                     </td>
                     <td className="px-4 py-3.5 text-muted">
                       {PROVIDER_LABEL[row.provider] ?? row.provider}
                     </td>
                     <td className="px-4 py-3.5">{row.bookingsCount}</td>
-                    <td className="px-4 py-3.5 text-gold">{PLN.format(row.spent)}</td>
+                    <td className="px-4 py-3.5 font-medium">{PLN.format(row.spent)}</td>
                     <td className="px-4 py-3.5 text-muted">
                       {formatDateShort(row.createdAt.slice(0, 10))}
                     </td>
@@ -115,10 +115,10 @@ export function ClientsTable({ initial }: { initial: ClientRow[] }) {
                               : "Przełącz rolę"
                           }
                           className={cn(
-                            "flex items-center gap-1.5 display border px-3 py-1.5 text-[0.62rem] tracking-[0.14em] transition-colors disabled:opacity-50",
+                            "flex min-h-11 items-center gap-2 border px-4 text-sm font-medium transition-colors disabled:opacity-50",
                             row.role === "admin"
-                              ? "border-gold bg-gold/12 text-gold-3"
-                              : "border-sand text-muted hover:border-gold",
+                              ? "border-ink bg-ink text-paper"
+                              : "border-line text-muted hover:border-ink",
                           )}
                         >
                           {busy === row.id ? (

@@ -71,16 +71,6 @@ export interface BookingWithRelations extends Booking {
   service: Service | null;
 }
 
-export interface Review {
-  id: string;
-  author: string;
-  avatar: string;
-  rating: number;
-  text: string;
-  service: string;
-  date: string;
-}
-
 export interface DB {
   users: User[];
   barbers: Barber[];
@@ -95,4 +85,13 @@ export interface SessionPayload {
   email: string | null;
   role: Role;
   image: string | null;
+}
+
+/** Najbliższy wolny termin barbera, liczony z prawdziwego grafiku. */
+export interface FreeSlot {
+  barberId: string;
+  date: string;
+  time: string;
+  /** ile dni od dziś; 0 to dziś */
+  daysAway: number;
 }

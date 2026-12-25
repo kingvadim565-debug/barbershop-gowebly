@@ -1,30 +1,26 @@
-import type { Barber, Booking, DB, Review, Service, User } from "./types";
+import type { Barber, Booking, DB, Service, User } from "./types";
 
 const u = (id: string, params = "w=1200&q=80&auto=format&fit=crop") =>
   `https://images.unsplash.com/photo-${id}?${params}`;
 
 export const IMAGES = {
-  hero: u("1503951914875-452162b0f3f1", "w=2000&q=85&auto=format&fit=crop"),
-  heroAlt: u("1585747860715-2ba37e788b70", "w=1600&q=85&auto=format&fit=crop"),
-  interior: u("1521490683712-35a1cb32ac21"),
-  about1: u("1596728325488-58c87691e9af"),
-  about2: u("1519699047748-de8e457a634e"),
-  cta: u("1605497788044-5a32c7078486", "w=1800&q=85&auto=format&fit=crop"),
+  interior: u("1585747860715-2ba37e788b70", "w=2000&q=80&auto=format&fit=crop"),
+  chair: u("1512690459411-b9245aed614b", "w=2000&q=80&auto=format&fit=crop"),
+  modern: u("1605497788044-5a32c7078486", "w=1600&q=80&auto=format&fit=crop"),
 };
 
-export const GALLERY: { src: string; tag: string; label: string }[] = [
-  { src: u("1503951914875-452162b0f3f1"), tag: "Fade", label: "Skin fade + tekstura" },
-  { src: u("1599351431202-1e0f0137899a"), tag: "Broda", label: "Modelowanie brody" },
-  { src: u("1567894340315-735d7c361db0"), tag: "Klasyka", label: "Pompadour" },
-  { src: u("1622286342621-4bd786c2447c"), tag: "Fade", label: "Mid fade" },
-  { src: u("1605497788044-5a32c7078486"), tag: "Wnętrze", label: "Fotel #1" },
-  { src: u("1596728325488-58c87691e9af"), tag: "Broda", label: "Royal shave" },
-  { src: u("1512690459411-b9245aed614b"), tag: "Klasyka", label: "Side part" },
-  { src: u("1519699047748-de8e457a634e"), tag: "Wnętrze", label: "Detale" },
-  { src: u("1493256338651-d82f7acb2b38"), tag: "Fade", label: "Buzz cut" },
-  { src: u("1547425260-76bcadfb4f2c"), tag: "Klasyka", label: "Crop top" },
-  { src: u("1583864697784-a0efc8379f70"), tag: "Broda", label: "Hot towel" },
-  { src: u("1622287162716-f311baa1a2b8"), tag: "Fade", label: "Taper fade" },
+const G = "w=900&h=1125&q=80&auto=format&fit=crop";
+
+/** Zdjęcia z jednej pracowni: ciemne tło, ciepłe światło, ten sam format. */
+export const GALLERY: { src: string; label: string }[] = [
+  { src: u("1622286342621-4bd786c2447c", G), label: "Strzyżenie nożyczkami z tyłu głowy" },
+  { src: u("1585747860715-2ba37e788b70", G), label: "Fotel barberski pod lampami" },
+  { src: u("1605497788044-5a32c7078486", G), label: "Suszenie włosów po strzyżeniu" },
+  { src: u("1596728325488-58c87691e9af", G), label: "Golenie brzytwą w fotelu" },
+  { src: u("1567894340315-735d7c361db0", G), label: "Wykańczanie fryzury z rozjaśnionymi końcówkami" },
+  { src: u("1493256338651-d82f7acb2b38", G), label: "Cieniowanie karku maszynką" },
+  { src: u("1622287162716-f311baa1a2b8", G), label: "Barber w czapce przy pracy" },
+  { src: u("1503951914875-452162b0f3f1", G), label: "Trymowanie brody" },
 ];
 
 export const SERVICES: Service[] = [
@@ -37,18 +33,18 @@ export const SERVICES: Service[] = [
     duration: 45,
     category: "wlosy",
     popular: true,
-    image: u("1503951914875-452162b0f3f1", "w=900&q=80&auto=format&fit=crop"),
+    image: u("1622286342621-4bd786c2447c", "w=900&q=80&auto=format&fit=crop"),
   },
   {
     id: "srv-2",
-    name: "Fade / Skin fade",
+    name: "Skin fade",
     description:
       "Precyzyjne cieniowanie od zera, wyrównanie konturów, wykończenie brzytwą i stylizacja.",
     price: 100,
     duration: 60,
     category: "wlosy",
     popular: true,
-    image: u("1622286342621-4bd786c2447c", "w=900&q=80&auto=format&fit=crop"),
+    image: u("1493256338651-d82f7acb2b38", "w=900&q=80&auto=format&fit=crop"),
   },
   {
     id: "srv-3",
@@ -80,7 +76,7 @@ export const SERVICES: Service[] = [
     duration: 90,
     category: "pakiet",
     popular: true,
-    image: u("1567894340315-735d7c361db0", "w=900&q=80&auto=format&fit=crop"),
+    image: u("1605497788044-5a32c7078486", "w=900&q=80&auto=format&fit=crop"),
   },
   {
     id: "srv-6",
@@ -89,7 +85,7 @@ export const SERVICES: Service[] = [
     price: 55,
     duration: 30,
     category: "wlosy",
-    image: u("1547425260-76bcadfb4f2c", "w=900&q=80&auto=format&fit=crop"),
+    image: u("1622287162716-f311baa1a2b8", "w=900&q=80&auto=format&fit=crop"),
   },
   {
     id: "srv-7",
@@ -99,16 +95,16 @@ export const SERVICES: Service[] = [
     price: 120,
     duration: 60,
     category: "pielegnacja",
-    image: u("1583864697784-a0efc8379f70", "w=900&q=80&auto=format&fit=crop"),
+    image: u("1503951914875-452162b0f3f1", "w=900&q=80&auto=format&fit=crop"),
   },
   {
     id: "srv-8",
-    name: "Koloryzacja / siwe włosy",
+    name: "Koloryzacja",
     description: "Kamuflaż siwizny lub pełna koloryzacja z doborem odcienia pod karnację.",
     price: 130,
     duration: 75,
     category: "pielegnacja",
-    image: u("1512690459411-b9245aed614b", "w=900&q=80&auto=format&fit=crop"),
+    image: u("1567894340315-735d7c361db0", "w=900&q=80&auto=format&fit=crop"),
   },
 ];
 
@@ -117,13 +113,13 @@ export const BARBERS: Barber[] = [
     id: "brb-1",
     name: "Marek Wolski",
     role: "Master Barber / Założyciel",
-    bio: "Piętnaście lat przy fotelu, trzy tytuły mistrza Polski w barberingu klasycznym. Specjalizuje się w cieniowaniu i brzytwie.",
+    bio: "Specjalizuje się w cieniowaniu i goleniu brzytwą.",
     image: u("1618077360395-f3068be8e001", "w=900&q=80&auto=format&fit=crop"),
-    specialties: ["Skin fade", "Brzytwa", "Klasyka"],
+    specialties: ["skin fade", "brzytwa", "klasyka"],
     rating: 4.9,
     reviews: 412,
     experience: 15,
-    instagram: "@marek.gowebly",
+    instagram: "",
     workdays: [1, 2, 3, 4, 5],
     hours: { start: "09:00", end: "19:00" },
     active: true,
@@ -134,11 +130,11 @@ export const BARBERS: Barber[] = [
     role: "Senior Barber",
     bio: "Mistrz tekstury i pracy nożyczkami. Jeśli chcesz fryzurę, która układa się sama po wyjściu spod prysznica — to jego działka.",
     image: u("1500648767791-00dcc994a43e", "w=900&q=80&auto=format&fit=crop"),
-    specialties: ["Tekstura", "Crop", "Stylizacja"],
+    specialties: ["nożyczki", "tekstura", "crop"],
     rating: 4.8,
     reviews: 289,
     experience: 9,
-    instagram: "@kamil.cuts",
+    instagram: "",
     workdays: [1, 2, 3, 5, 6],
     hours: { start: "10:00", end: "20:00" },
     active: true,
@@ -149,11 +145,11 @@ export const BARBERS: Barber[] = [
     role: "Barber / Kolorystka",
     bio: "Łączy barbering z kolorem. Kamuflaż siwizny, platynowe rozjaśnienia i cięcia, które nie boją się mocnych linii.",
     image: u("1580489944761-15a19d654956", "w=900&q=80&auto=format&fit=crop"),
-    specialties: ["Kolor", "Precyzja", "Damskie cięcia"],
+    specialties: ["kolor", "krótkie cięcia"],
     rating: 5.0,
     reviews: 197,
     experience: 7,
-    instagram: "@iga.color",
+    instagram: "",
     workdays: [2, 3, 4, 5, 6],
     hours: { start: "10:00", end: "18:00" },
     active: true,
@@ -164,71 +160,14 @@ export const BARBERS: Barber[] = [
     role: "Barber / Broda",
     bio: "Broda to rzeźba, nie przypadek. Tomek prowadzi każdy Royal Shave jak rytuał — gorący ręcznik, brzytwa, cisza.",
     image: u("1507003211169-0a1dd7228f2d", "w=900&q=80&auto=format&fit=crop"),
-    specialties: ["Broda", "Royal Shave", "Pielęgnacja"],
+    specialties: ["broda", "Royal Shave"],
     rating: 4.9,
     reviews: 334,
     experience: 11,
-    instagram: "@tomek.beard",
+    instagram: "",
     workdays: [1, 3, 4, 5, 6],
     hours: { start: "09:00", end: "17:00" },
     active: true,
-  },
-];
-
-export const REVIEWS: Review[] = [
-  {
-    id: "rev-1",
-    author: "Paweł K.",
-    avatar: u("1506794778202-cad84cf45f1d", "w=200&q=70&auto=format&fit=crop"),
-    rating: 5,
-    text: "Pierwszy raz od lat wyszedłem z zakładu i nie musiałem nic poprawiać w domu. Marek wie, co robi.",
-    service: "Fade / Skin fade",
-    date: "2 tygodnie temu",
-  },
-  {
-    id: "rev-2",
-    author: "Michał R.",
-    avatar: u("1519085360753-af0119f7cbe7", "w=200&q=70&auto=format&fit=crop"),
-    rating: 5,
-    text: "Royal Shave to inny poziom. Godzina wyciszenia i twarz jak nowa. Rezerwuję co miesiąc.",
-    service: "Royal Shave",
-    date: "miesiąc temu",
-  },
-  {
-    id: "rev-3",
-    author: "Anna S.",
-    avatar: u("1494790108377-be9c29b29330", "w=200&q=70&auto=format&fit=crop"),
-    rating: 5,
-    text: "Iga uratowała mój kolor po nieudanej wizycie gdzie indziej. Konkret, zero ściemy, świetny efekt.",
-    service: "Koloryzacja",
-    date: "3 tygodnie temu",
-  },
-  {
-    id: "rev-4",
-    author: "Jakub W.",
-    avatar: u("1472099645785-5658abf4ff4e", "w=200&q=70&auto=format&fit=crop"),
-    rating: 5,
-    text: "Rezerwacja online zajęła 30 sekund, przypomnienie przyszło dzień wcześniej. Tak to ma działać.",
-    service: "Pakiet Gentleman",
-    date: "tydzień temu",
-  },
-  {
-    id: "rev-5",
-    author: "Karolina M.",
-    avatar: u("1438761681033-6461ffad8d80", "w=200&q=70&auto=format&fit=crop"),
-    rating: 5,
-    text: "Przyprowadziłam syna na pierwsze strzyżenie. Cierpliwość i spokój — wyszedł zachwycony.",
-    service: "Strzyżenie juniora",
-    date: "2 miesiące temu",
-  },
-  {
-    id: "rev-6",
-    author: "Grzegorz T.",
-    avatar: u("1615109398623-88346a601842", "w=200&q=70&auto=format&fit=crop"),
-    rating: 4,
-    text: "Solidnie, punktualnie, bez ściemy. Kawa na start to miły detal.",
-    service: "Strzyżenie klasyczne",
-    date: "4 dni temu",
   },
 ];
 

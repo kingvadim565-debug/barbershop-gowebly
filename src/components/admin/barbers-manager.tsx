@@ -7,7 +7,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
-import { Spinner, Stars } from "@/components/ui/misc";
+import { Spinner } from "@/components/ui/misc";
 import type { Barber } from "@/lib/types";
 import { WEEKDAYS, cn, plural } from "@/lib/utils";
 
@@ -103,7 +103,7 @@ export function BarbersManager({ initial }: { initial: Barber[] }) {
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
         <AnimatePresence initial={false}>
           {barbers.map((barber) => (
             <motion.article
@@ -113,8 +113,8 @@ export function BarbersManager({ initial }: { initial: Barber[] }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97 }}
               className={cn(
-                "border bg-cream/50 p-5 transition-colors",
-                barber.active ? "border-sand" : "border-sand/60 opacity-55",
+                "bg-mist p-5 transition-opacity",
+                !barber.active && "opacity-55",
               )}
             >
               <div className="flex items-start gap-4">
@@ -123,51 +123,47 @@ export function BarbersManager({ initial }: { initial: Barber[] }) {
                   alt={barber.name}
                   width={56}
                   height={56}
-                  className="size-14 object-cover"
+                  className="size-14 object-cover grayscale"
                   unoptimized
                 />
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate display text-lg">{barber.name}</h3>
-                  <p className="truncate text-xs text-gold">{barber.role}</p>
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <Stars value={barber.rating} size={11} />
-                    <span className="text-[11px] text-muted">{barber.reviews}</span>
-                  </div>
+                  <h3 className="truncate text-lg font-bold">{barber.name}</h3>
+                  <p className="truncate text-sm text-muted">{barber.role}</p>
                 </div>
               </div>
 
-              <p className="mt-4 line-clamp-2 text-xs leading-relaxed text-muted">
+              <p className="mt-4 line-clamp-2 text-sm leading-relaxed text-muted">
                 {barber.bio || "Brak opisu."}
               </p>
 
-              <div className="mt-4 flex gap-1">
+              <div className="mt-4 flex items-center gap-1">
                 {WEEKDAYS.map((d, i) => (
                   <span
                     key={d}
                     className={cn(
-                      "flex size-5 items-center justify-center rounded text-[9px]",
+                      "flex size-6 items-center justify-center text-xs font-medium",
                       barber.workdays.includes(i)
-                        ? "bg-gold/15 text-gold"
-                        : "bg-cream-2 text-muted/45",
+                        ? "bg-ink text-paper"
+                        : "text-muted",
                     )}
                   >
                     {d[0]}
                   </span>
                 ))}
-                <span className="ml-auto text-[11px] text-muted">
+                <span className="ml-auto text-sm text-muted">
                   {barber.hours.start}–{barber.hours.end}
                 </span>
               </div>
 
-              <div className="mt-5 flex items-center gap-2 border-t border-sand pt-4">
+              <div className="mt-4 flex items-center gap-1 border-t border-line pt-4">
                 <button
                   onClick={() => toggleActive(barber)}
                   disabled={busy === barber.id}
                   className={cn(
-                    "display border px-3 py-1.5 text-[0.62rem] tracking-[0.14em] transition-colors",
+                    "min-h-11 border px-4 text-sm font-medium transition-colors",
                     barber.active
-                      ? "border-emerald-800/35 bg-emerald-800/10 text-emerald-800"
-                      : "border-sand text-muted",
+                      ? "border-emerald-800/35 text-emerald-800 hover:border-emerald-800"
+                      : "border-line text-muted hover:border-ink",
                   )}
                 >
                   {busy === barber.id ? "…" : barber.active ? "Aktywny" : "Nieaktywny"}
@@ -175,7 +171,7 @@ export function BarbersManager({ initial }: { initial: Barber[] }) {
 
                 <button
                   onClick={() => setEditing(barber)}
-                  className="ml-auto p-2 text-muted transition-colors hover:bg-cream hover:text-ink"
+                  className="ml-auto flex size-11 shrink-0 items-center justify-center text-muted transition-colors hover:text-ink"
                   aria-label={`Edytuj ${barber.name}`}
                 >
                   <Pencil className="size-4" />
@@ -183,7 +179,7 @@ export function BarbersManager({ initial }: { initial: Barber[] }) {
                 <button
                   onClick={() => remove(barber.id)}
                   disabled={busy === barber.id}
-                  className="p-2 text-muted transition-colors hover:bg-red-700/8 hover:text-red-700"
+                  className="flex size-11 shrink-0 items-center justify-center text-muted transition-colors hover:text-red-700"
                   aria-label={`Usuń ${barber.name}`}
                 >
                   {busy === barber.id ? <Spinner /> : <Trash2 className="size-4" />}
@@ -336,10 +332,10 @@ function BarberModal({
                   )
                 }
                 className={cn(
-                  "display h-10 w-12 border text-[0.65rem] tracking-[0.1em] transition-all",
+                  "h-11 w-13 border text-sm font-medium transition-colors",
                   form.workdays.includes(i)
-                    ? "border-gold bg-gold text-ink"
-                    : "border-sand text-muted hover:border-gold",
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line text-muted hover:border-ink",
                 )}
               >
                 {day}

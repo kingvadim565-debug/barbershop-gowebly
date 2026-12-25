@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { fail, handleError } from "@/lib/api";
 import { setSessionCookie, upsertOAuthUser } from "@/lib/auth";
+import { localPath } from "@/lib/utils";
 import {
   DEMO_PROFILES,
   callbackUrl,
@@ -21,14 +22,14 @@ export async function GET(
 
     const url = new URL(req.url);
     const origin = url.origin;
-    const next = url.searchParams.get("next") || "/profil";
+    const next = localPath(url.searchParams.get("next"), "/profil");
 
     // Bez kluczy API logujemy konto demonstracyjne – flow UI działa identycznie.
     if (!isConfigured(provider)) {
       const demo = DEMO_PROFILES[provider.id as OAuthProviderId];
       const user = await upsertOAuthUser({ provider: provider.id, ...demo });
       await setSessionCookie(user);
-      return NextResponse.redirect(new URL(`${next}?welcome=1`, origin));
+      return NextResponse.redirect(new URL(next, origin));
     }
 
     const state = crypto.randomUUID();

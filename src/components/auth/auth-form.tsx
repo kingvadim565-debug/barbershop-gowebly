@@ -10,7 +10,7 @@ import { Spinner } from "@/components/ui/misc";
 import { FacebookIcon, GoogleIcon } from "@/components/ui/brand-icons";
 import { useSession } from "@/components/providers/session-provider";
 import type { PublicUser } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, localPath } from "@/lib/utils";
 
 type Mode = "login" | "register" | "phone";
 
@@ -27,7 +27,7 @@ export function AuthForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { setUser } = useSession();
-  const next = params.get("next") || "/profil";
+  const next = localPath(params.get("next"), "/profil");
 
   const [mode, setMode] = useState<Mode>("login");
   const [error, setError] = useState<string | null>(
@@ -65,18 +65,13 @@ export function AuthForm() {
   };
 
   return (
-    <div className="w-full max-w-md">
-      <div className="mb-8">
-        <p className="script text-2xl text-gold">
-          {mode === "register" ? "Dołącz do" : "Witaj w"}
-        </p>
-        <h1 className="display text-4xl leading-[0.95]">
-          {mode === "register" ? "GoWebly Barber Club" : "GoWebly Barber Club"}
+    <div>
+      <div className="mb-7">
+        <h1 className="display text-[2.1rem] sm:text-5xl">
+          {mode === "register" ? "Nowe konto" : "Zaloguj się"}
         </h1>
-        <p className="mt-3 text-sm text-muted">
-          {mode === "register"
-            ? "Konto pozwala zarządzać wizytami i wracać do ulubionego barbera jednym kliknięciem."
-            : "Zaloguj się, aby zobaczyć swoje wizyty i umówić kolejną."}
+        <p className="mt-3 text-muted">
+          Zobaczysz swoje wizyty i umówisz kolejną.
         </p>
       </div>
 
@@ -91,10 +86,10 @@ export function AuthForm() {
         </OAuthButton>
       </div>
 
-      <div className="my-7 flex items-center gap-4">
-        <span className="h-px flex-1 bg-sand" />
-        <span className="display text-[0.65rem] tracking-[0.3em] text-muted">lub</span>
-        <span className="h-px flex-1 bg-sand" />
+      <div className="my-6 flex items-center gap-4">
+        <span className="h-px flex-1 bg-line" />
+        <span className="text-sm text-muted">lub</span>
+        <span className="h-px flex-1 bg-line" />
       </div>
 
       <AnimatePresence>
@@ -134,14 +129,14 @@ export function AuthForm() {
       )}
 
       {mode !== "phone" && (
-        <p className="mt-8 text-center text-sm text-muted">
+        <p className="mt-3 text-center text-muted">
           {mode === "login" ? "Nie masz jeszcze konta?" : "Masz już konto?"}{" "}
           <button
             onClick={() => {
               setError(null);
               setMode(mode === "login" ? "register" : "login");
             }}
-            className="text-gold transition-colors hover:text-gold-2"
+            className="min-h-11 font-semibold text-ink underline decoration-1 underline-offset-4"
           >
             {mode === "login" ? "Zarejestruj się" : "Zaloguj się"}
           </button>
@@ -163,7 +158,7 @@ function OAuthButton({
   return (
     <a
       href={`/api/auth/oauth/${provider}?next=${encodeURIComponent(next)}`}
-      className="display flex h-12 items-center justify-center gap-2.5 border border-sand bg-paper text-[0.7rem] tracking-[0.16em] transition-all duration-300 hover:border-gold hover:bg-cream"
+      className="flex h-12 items-center justify-center gap-2.5 border border-line font-semibold transition-colors duration-200 hover:border-ink"
     >
       {children}
     </a>
@@ -246,7 +241,7 @@ function CredentialsFlow({
             type="button"
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? "Ukryj hasło" : "Pokaż hasło"}
-            className="absolute top-1/2 right-3 -translate-y-1/2 text-muted transition-colors hover:text-ink"
+            className="absolute top-0 right-0 flex size-12 items-center justify-center text-muted transition-colors hover:text-ink"
           >
             {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
@@ -261,7 +256,7 @@ function CredentialsFlow({
       <button
         type="button"
         onClick={onPhone}
-        className="display flex w-full items-center justify-center gap-2 py-3 text-[0.68rem] tracking-[0.18em] text-muted transition-colors hover:text-gold"
+        className="flex min-h-11 w-full items-center justify-center gap-2 text-muted transition-colors hover:text-ink"
       >
         <Smartphone className="size-4" />
         Zaloguj się kodem SMS
@@ -307,7 +302,7 @@ function PhoneFlow({
     <div>
       <button
         onClick={step === "code" ? () => setStep("phone") : onBack}
-        className="mb-5 flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+        className="mb-5 flex min-h-11 items-center gap-2 text-muted transition-colors hover:text-ink"
       >
         <ArrowLeft className="size-4" />
         {step === "code" ? "Zmień numer" : "Wróć do logowania hasłem"}
@@ -346,8 +341,8 @@ function PhoneFlow({
           </Field>
 
           {demoCode && (
-            <p className="border border-gold/40 bg-gold/10 px-4 py-3 text-xs text-gold-3">
-              Tryb demonstracyjny — bramka SMS nie jest podłączona. Twój kod:{" "}
+            <p className="bg-mist px-4 py-3">
+              To strona pokazowa, więc SMS nie przyjdzie. Twój kod:{" "}
               <strong className="tracking-widest">{demoCode}</strong>
             </p>
           )}

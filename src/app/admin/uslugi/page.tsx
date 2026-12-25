@@ -9,8 +9,8 @@ export default async function AdminServicesPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="display text-2xl">Usługi</h1>
-        <p className="mt-1.5 text-sm text-muted">
+        <h1 className="display text-3xl">Usługi</h1>
+        <p className="mt-2 text-muted">
           Cennik widoczny na stronie głównej i w rezerwacji online.
         </p>
       </header>

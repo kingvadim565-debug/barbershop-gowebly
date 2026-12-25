@@ -10,10 +10,11 @@ import {
   Wallet,
 } from "lucide-react";
 import { Avatar, StatusBadge } from "@/components/ui/misc";
+import { Money } from "@/components/ui/money";
 import { sortByDateTime, withRelations } from "@/lib/bookings";
 import { readDB } from "@/lib/db";
 import { computeStats } from "@/lib/stats";
-import { PLN, formatDateShort, plural, todayISO } from "@/lib/utils";
+import { PLN, cn, formatDateShort, plural, todayISO } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -31,15 +32,18 @@ export default async function AdminDashboard() {
       .slice(0, 6),
   );
 
-  const maxDaily = Math.max(...daily.map((d) => d.value), 1);
+  const best = daily.reduce((top, d) => (d.value > top.value ? d : top));
+  const maxDaily = Math.max(best.value, 1);
 
   return (
-    <div className="space-y-8">
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="space-y-4">
+      <h1 className="display mb-6 text-3xl">Pulpit</h1>
+
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Kpi
           icon={<Wallet className="size-4" />}
           label="Przychód w tym miesiącu"
-          value={PLN.format(stats.revenueMonth)}
+          value={<Money value={stats.revenueMonth} />}
           hint={`Łącznie: ${PLN.format(stats.revenueTotal)}`}
         />
         <Kpi
@@ -63,7 +67,7 @@ export default async function AdminDashboard() {
       </section>
 
       {stats.pending > 0 && (
-        <div className="flex items-center gap-3 border border-amber-700/35 bg-amber-700/8 px-5 py-4 text-sm text-amber-900">
+        <div className="flex items-center gap-3 bg-amber-100 px-5 py-4 text-amber-950">
           <CircleAlert className="size-4 shrink-0" />
           <span>
             {stats.pending}{" "}
@@ -72,7 +76,7 @@ export default async function AdminDashboard() {
           </span>
           <Link
             href="/admin/rezerwacje"
-            className="ml-auto flex shrink-0 items-center gap-1 text-amber-800 underline-offset-4 hover:underline"
+            className="-my-3 ml-auto flex min-h-11 shrink-0 items-center gap-1 font-semibold underline-offset-4 hover:underline"
           >
             Przejdź
             <ArrowUpRight className="size-3.5" />
@@ -80,67 +84,77 @@ export default async function AdminDashboard() {
         </div>
       )}
 
-      <section className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel
           title="Obrót z ostatnich 14 dni"
           action={
-            <span className="flex items-center gap-1.5 text-xs text-emerald-300">
+            <span className="flex items-center gap-1.5 text-sm font-medium">
               <TrendingUp className="size-3.5" />
               {PLN.format(daily.reduce((s, d) => s + d.value, 0))}
             </span>
           }
         >
-          <div className="flex h-52 items-end gap-1.5 sm:gap-2.5">
+          {/* Kwota stoi nad najlepszym dniem, a po najechaniu nad wskazanym */}
+          <ul className="group/chart flex h-56 pt-6">
             {daily.map((d) => (
-              <div key={d.date} className="group flex flex-1 flex-col items-center gap-2">
-                <div className="relative flex w-full flex-1 items-end">
+              <li key={d.date} className="group flex flex-1 flex-col text-center">
+                <div className="flex flex-1 items-end border-b border-line px-[12%]">
                   <div
-                    className="w-full bg-gradient-to-t from-gold-3/55 to-gold transition-all duration-500 group-hover:from-gold-3 group-hover:to-gold-2"
-                    style={{ height: `${Math.max(4, (d.value / maxDaily) * 100)}%` }}
-                    title={`${formatDateShort(d.date)} — ${PLN.format(d.value)}`}
-                  />
+                    className="relative w-full bg-ink"
+                    style={{ height: `${(d.value / maxDaily) * 100}%` }}
+                  >
+                    <span
+                      className={cn(
+                        "absolute bottom-full left-1/2 mb-1 -translate-x-1/2 bg-mist px-1 text-sm font-medium whitespace-nowrap transition-opacity duration-200 group-hover:opacity-100!",
+                        d === best ? "group-hover/chart:opacity-0" : "opacity-0",
+                      )}
+                    >
+                      {PLN.format(d.value)}
+                    </span>
+                  </div>
                 </div>
-                <span className="text-[9px] text-muted sm:text-[10px]">
-                  {d.date.slice(8)}
+                <span className="pt-2 text-xs text-muted">
+                  <span className="sr-only">{formatDateShort(d.date)}</span>
+                  <span aria-hidden>{d.date.slice(8)}</span>
                 </span>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </Panel>
 
         <Panel title="Ranking barberów">
           <ul className="space-y-4">
             {byBarber.map((b, i) => (
               <li key={b.id} className="flex items-center gap-3">
-                <span className="w-4 display text-sm text-muted">{i + 1}</span>
+                <span className="display w-5 text-lg">{i + 1}</span>
                 <Image
                   src={b.image}
                   alt={b.name}
                   width={40}
                   height={40}
-                  className="size-10 rounded-full object-cover"
+                  className="size-10 rounded-full object-cover grayscale"
                   unoptimized
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">{b.name}</p>
-                  <p className="text-xs text-muted">
+                  <p className="truncate font-medium">{b.name}</p>
+                  <p className="text-sm text-muted">
                     {b.count} {plural(b.count, "wizyta", "wizyty", "wizyt")}
                   </p>
                 </div>
-                <span className="shrink-0 text-sm text-gold">{PLN.format(b.revenue)}</span>
+                <span className="shrink-0 font-medium">{PLN.format(b.revenue)}</span>
               </li>
             ))}
           </ul>
         </Panel>
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel
           title="Najbliższe wizyty"
           action={
             <Link
               href="/admin/rezerwacje"
-              className="flex items-center gap-1 text-xs text-gold hover:text-gold-2"
+              className="-my-3 flex min-h-11 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
             >
               Wszystkie
               <ArrowUpRight className="size-3.5" />
@@ -152,19 +166,22 @@ export default async function AdminDashboard() {
               Brak zaplanowanych wizyt.
             </p>
           ) : (
-            <ul className="divide-y divide-sand">
+            <ul className="divide-y divide-line">
               {upcoming.map((b) => (
                 <li key={b.id} className="flex items-center gap-4 py-3.5 first:pt-0">
                   <Avatar name={b.customerName} size={38} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm">{b.customerName}</p>
-                    <p className="truncate text-xs text-muted">
+                    <p className="truncate font-medium">{b.customerName}</p>
+                    <p className="truncate text-sm text-muted">
                       {b.service?.name} · {b.barber?.name}
+                    </p>
+                    <p className="text-sm text-muted sm:hidden">
+                      {formatDateShort(b.date)}, {b.time}
                     </p>
                   </div>
                   <div className="hidden text-right sm:block">
-                    <p className="text-sm">{formatDateShort(b.date)}</p>
-                    <p className="text-xs text-muted">godz. {b.time}</p>
+                    <p>{formatDateShort(b.date)}</p>
+                    <p className="text-sm text-muted">godz. {b.time}</p>
                   </div>
                   <StatusBadge status={b.status} />
                 </li>
@@ -180,12 +197,12 @@ export default async function AdminDashboard() {
               return (
                 <li key={s.id}>
                   <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                    <span className="truncate text-sm">{s.name}</span>
-                    <span className="shrink-0 text-xs text-muted">{s.count}×</span>
+                    <span className="truncate">{s.name}</span>
+                    <span className="shrink-0 text-sm text-muted">{s.count}×</span>
                   </div>
-                  <div className="h-1.5 overflow-hidden bg-sand">
+                  <div className="h-1.5 overflow-hidden bg-line">
                     <div
-                      className="h-full bg-gold"
+                      className="h-full bg-ink"
                       style={{ width: `${(s.count / max) * 100}%` }}
                     />
                   </div>
@@ -207,17 +224,17 @@ function Kpi({
 }: {
   icon: React.ReactNode;
   label: string;
-  value: string;
+  value: React.ReactNode;
   hint: string;
 }) {
   return (
-    <div className="border border-sand bg-cream/50 p-5">
-      <div className="flex items-center gap-2 text-muted">
-        <span className="text-gold">{icon}</span>
-        <span className="display text-[0.6rem] tracking-[0.2em]">{label}</span>
+    <div className="flex flex-col bg-mist p-4 sm:p-5">
+      <div className="flex items-center gap-2 text-muted max-sm:mb-auto">
+        <span className="max-sm:hidden">{icon}</span>
+        {label}
       </div>
-      <p className="mt-4 display text-3xl">{value}</p>
-      <p className="mt-1 text-xs text-muted">{hint}</p>
+      <p className="display mt-5 text-2xl leading-none sm:text-3xl">{value}</p>
+      <p className="mt-2 text-sm text-muted">{hint}</p>
     </div>
   );
 }
@@ -232,9 +249,9 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <div className="border border-sand bg-cream/50 p-5 sm:p-6">
+    <div className="bg-mist p-5 sm:p-6">
       <div className="mb-6 flex items-center justify-between gap-4">
-        <h2 className="display text-lg">{title}</h2>
+        <h2 className="text-lg font-bold">{title}</h2>
         {action}
       </div>
       {children}

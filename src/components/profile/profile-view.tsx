@@ -18,15 +18,16 @@ import {
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Avatar, EmptyState, Spinner, StatusBadge } from "@/components/ui/misc";
+import { Money } from "@/components/ui/money";
 import { useSession } from "@/components/providers/session-provider";
 import type { BookingWithRelations, PublicUser } from "@/lib/types";
-import { PLN, cn, formatDate, isPast, minutesToLabel, plural } from "@/lib/utils";
+import { cn, formatDate, isPast, minutesToLabel, plural } from "@/lib/utils";
 
 type Tab = "upcoming" | "past" | "all";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "upcoming", label: "Zaplanowane" },
-  { id: "past", label: "Byłe wizyty" },
+  { id: "past", label: "Byłe" },
   { id: "all", label: "Wszystkie" },
 ];
 
@@ -115,14 +116,15 @@ export function ProfileView({
 
   return (
     <div className="container-x">
-      <header className="flex flex-col gap-6 border-b border-sand pb-10 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-6 border-b border-line pb-10 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-5">
-          <Avatar src={user.image} name={user.name} size={72} className="ring-1 ring-sand" />
+          <Avatar src={user.image} name={user.name} size={72} className="shrink-0" />
           <div>
-            <p className="eyebrow mb-1.5">Twój profil</p>
-            <h1 className="display text-3xl leading-tight sm:text-4xl">{user.name}</h1>
-            <p className="mt-1.5 text-sm text-muted">
-              {[user.email, user.phone].filter(Boolean).join(" · ")}
+            <h1 className="display text-[1.7rem] leading-none sm:text-5xl">{user.name}</h1>
+            <p className="mt-3 flex flex-wrap gap-x-4 text-muted">
+              {[user.email, user.phone].filter(Boolean).map((contact) => (
+                <span key={contact}>{contact}</span>
+              ))}
             </p>
           </div>
         </div>
@@ -156,7 +158,7 @@ export function ProfileView({
         )}
       </AnimatePresence>
 
-      <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           icon={<CalendarDays className="size-4" />}
           label="Zaplanowane"
@@ -167,12 +169,12 @@ export function ProfileView({
           icon={<Scissors className="size-4" />}
           label="Zrealizowane"
           value={String(completed.length)}
-          hint={`${plural(completed.length, "wizyta", "wizyty", "wizyt")} w GoWebly`}
+          hint={`${plural(completed.length, "wizyta", "wizyty", "wizyt")} w Barber Club`}
         />
         <StatCard
           icon={<Wallet className="size-4" />}
           label="Wydane"
-          value={PLN.format(spent)}
+          value={<Money value={spent} />}
           hint="łącznie w salonie"
         />
         <StatCard
@@ -184,25 +186,24 @@ export function ProfileView({
               ? `${favourite.count} ${plural(favourite.count, "wizyta", "wizyty", "wizyt")}`
               : "jeszcze się okaże"
           }
-          image={favourite?.image}
         />
       </section>
 
       <section className="mt-14">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="display text-2xl">Moje wizyty</h2>
-          <div className="flex gap-1 border border-sand bg-cream/60 p-1">
+          <h2 className="display text-2xl sm:text-3xl">Moje wizyty</h2>
+          <div className="flex border border-line max-sm:w-full">
             {TABS.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={cn(
-                  "display px-4 py-2 text-[0.66rem] tracking-[0.16em] transition-all duration-300",
-                  tab === t.id ? "bg-gold text-ink" : "text-muted hover:text-ink",
+                  "min-h-11 px-4 text-sm font-medium whitespace-nowrap transition-colors duration-200 max-sm:flex-1 max-sm:px-2",
+                  tab === t.id ? "bg-ink text-paper" : "text-muted hover:text-ink",
                 )}
               >
                 {t.label}
-                <span className="ml-1.5 opacity-60">
+                <span className="ml-1.5 font-normal">
                   {t.id === "upcoming"
                     ? upcoming.length
                     : t.id === "past"
@@ -215,7 +216,7 @@ export function ProfileView({
         </div>
 
         <div className="mt-6 space-y-3">
-          <AnimatePresence mode="popLayout">
+          <AnimatePresence mode="popLayout" initial={false}>
             {visible.length === 0 ? (
               <EmptyState
                 icon={<CalendarDays className="size-8" />}
@@ -224,7 +225,7 @@ export function ProfileView({
                 }
                 description={
                   tab === "upcoming"
-                    ? "Wybierz usługę i termin — zajmie to pół minuty."
+                    ? "Wybierz usługę i termin, zajmie to pół minuty."
                     : "Twoje zrealizowane wizyty pojawią się w tym miejscu."
                 }
                 action={<ButtonLink href="/rezerwacja">Umów wizytę</ButtonLink>}
@@ -262,32 +263,20 @@ function StatCard({
   label,
   value,
   hint,
-  image,
 }: {
   icon: React.ReactNode;
   label: string;
-  value: string;
+  value: React.ReactNode;
   hint: string;
-  image?: string;
 }) {
   return (
-    <div className="relative overflow-hidden border border-sand bg-cream/50 p-5">
+    <div className="bg-mist p-4 sm:p-5">
       <div className="flex items-center gap-2 text-muted">
-        <span className="text-gold">{icon}</span>
-        <span className="display text-[0.6rem] tracking-[0.2em]">{label}</span>
+        <span className="max-sm:hidden">{icon}</span>
+        {label}
       </div>
-      <p className="display mt-4 truncate text-3xl">{value}</p>
-      <p className="mt-1 truncate text-xs text-muted">{hint}</p>
-      {image && (
-        <Image
-          src={image}
-          alt=""
-          width={64}
-          height={64}
-          className="absolute -right-3 -bottom-3 size-16 rounded-full object-cover opacity-25"
-          unoptimized
-        />
-      )}
+      <p className="display mt-5 truncate text-2xl leading-none xl:text-3xl">{value}</p>
+      <p className="mt-2 text-sm text-muted">{hint}</p>
     </div>
   );
 }
@@ -309,80 +298,78 @@ function BookingCard({
   const rateable = past && booking.status !== "cancelled" && booking.rating === null;
 
   return (
-    <article className="group grid gap-5 border border-sand bg-paper p-4 transition-colors duration-300 hover:border-gold/50 sm:grid-cols-[104px_1fr_auto] sm:items-center sm:p-5">
+    <article className="group grid gap-5 border border-line bg-paper p-4 transition-colors duration-300 hover:border-ink sm:grid-cols-[104px_1fr_auto] sm:items-center sm:p-5">
       <div className="relative hidden aspect-square overflow-hidden sm:block">
         <Image
           src={booking.barber?.image ?? booking.service?.image ?? ""}
           alt={booking.barber?.name ?? ""}
           fill
           sizes="104px"
-          className="object-cover"
+          className="object-cover object-top grayscale"
           unoptimized
         />
       </div>
 
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h3 className="display text-xl">{booking.service?.name ?? "Usługa"}</h3>
+          <h3 className="text-xl font-bold">{booking.service?.name ?? "Usługa"}</h3>
           <StatusBadge status={booking.status} />
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-muted">
           <span className="flex items-center gap-1.5">
-            <CalendarDays className="size-3.5 text-gold" />
+            <CalendarDays className="size-4" />
             {formatDate(booking.date)}, {booking.time}
           </span>
           <span className="flex items-center gap-1.5">
-            <Clock className="size-3.5 text-gold" />
+            <Clock className="size-4" />
             {minutesToLabel(booking.duration)}
           </span>
           <span className="flex items-center gap-1.5">
-            <Scissors className="size-3.5 text-gold" />
+            <Scissors className="size-4" />
             {booking.barber?.name ?? "—"}
           </span>
           <span className="flex items-center gap-1.5">
-            <MapPin className="size-3.5 text-gold" />
-            Piękna 14/2
+            <MapPin className="size-4" />
+            Piękna 14
           </span>
         </div>
 
         {booking.notes && (
-          <p className="mt-3 border-l-2 border-gold/50 bg-cream/60 px-3 py-2 text-xs text-muted italic">
-            „{booking.notes}"
+          <p className="mt-3 bg-mist px-3 py-2 text-muted">
+            „{booking.notes}”
           </p>
         )}
 
         {booking.rating !== null && (
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-gold-3">
-            <Star className="size-3.5 fill-gold" />
+          <p className="mt-3 flex items-center gap-1.5">
+            <Star className="size-4 fill-ink" />
             Twoja ocena: {booking.rating}/5
           </p>
         )}
 
         {rateable && (
-          <div className="mt-3 flex items-center gap-2">
-            <span className="text-xs text-muted">Oceń wizytę:</span>
+          <div className="mt-1 flex items-center">
+            <span className="mr-1 text-muted">Oceń wizytę:</span>
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
                 onClick={() => onRate(n)}
                 disabled={busy}
                 aria-label={`Oceń na ${n}`}
-                className="text-muted transition-colors hover:text-gold"
+                className="flex h-11 w-9 items-center justify-center text-muted transition-colors hover:text-ink"
               >
-                <Star className="size-4" />
+                <Star className="size-5" />
               </button>
             ))}
           </div>
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-sand pt-4 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
-        <div className="text-right">
-          <p className="display gold-foil text-2xl">
-            {PLN.format(booking.price)}
-          </p>
-          <p className="display text-[0.6rem] tracking-[0.14em] text-muted">nr {booking.code}</p>
+      <div className="flex items-center justify-between gap-3 border-t border-line pt-4 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+        <div className="sm:text-right">
+          <Money value={booking.price} className="text-2xl" />
+          <p className="mt-1.5 text-sm text-muted">nr {booking.code}</p>
         </div>
 
         {cancellable &&
@@ -446,9 +433,9 @@ function ProfileEditor({
   return (
     <form
       onSubmit={submit}
-      className="mt-8 border border-sand bg-cream/50 p-6"
+      className="mt-8 bg-mist p-6"
     >
-      <h2 className="display mb-5 text-xl">Dane kontaktowe</h2>
+      <h2 className="mb-5 text-xl font-bold">Dane kontaktowe</h2>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Imię i nazwisko">
           <Input value={name} onChange={(e) => setName(e.target.value)} required />
@@ -461,7 +448,7 @@ function ProfileEditor({
         </Field>
       </div>
 
-      {error && <p className="mt-4 text-sm text-rose-400">{error}</p>}
+      {error && <p className="mt-4 text-sm text-red-700">{error}</p>}
 
       <div className="mt-6 flex gap-3">
         <Button type="submit" size="sm" disabled={saving}>

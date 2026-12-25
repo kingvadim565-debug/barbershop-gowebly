@@ -1,138 +1,84 @@
-import Link from "next/link";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { Logo } from "./logo";
 import { ButtonLink } from "@/components/ui/button";
-import { FacebookIcon, InstagramIcon } from "@/components/ui/brand-icons";
+import { Lettering } from "@/components/ui/lettering";
+import { Seen } from "@/components/ui/seen";
 
 const HOURS = [
-  { day: "Poniedziałek – Piątek", value: "09:00 – 20:00" },
-  { day: "Sobota", value: "09:00 – 16:00" },
-  { day: "Niedziela", value: "Nieczynne" },
+  { day: "Poniedziałek–piątek", value: "9:00–20:00" },
+  { day: "Sobota", value: "9:00–16:00" },
+  { day: "Niedziela", value: "nieczynne" },
 ];
 
-export function Footer() {
+const LINK =
+  "inline-flex min-h-11 items-center underline decoration-line-dark decoration-1 underline-offset-6 transition-colors duration-200 hover:decoration-paper";
+
+/** `booking={false}` chowa przycisk na stronie, która sama jest rezerwacją. */
+export function Footer({ booking = true }: { booking?: boolean }) {
   return (
-    <footer id="kontakt" className="paper-grain relative border-t-2 border-gold/25 bg-ink-2">
-      <div className="container-x py-16 lg:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr]">
-          <div>
-            <Logo tone="light" />
-            <p className="mt-6 max-w-xs text-sm leading-relaxed text-cream/65">
-              Barber club dla ludzi, którzy traktują swój wygląd poważnie, ale bez
-              nadęcia. Rzemiosło, dobra kawa i termin, który naprawdę się trzyma.
-            </p>
-            <div className="mt-6 flex gap-2.5">
-              <SocialLink href="https://instagram.com" label="Instagram">
-                <InstagramIcon />
-              </SocialLink>
-              <SocialLink href="https://facebook.com" label="Facebook">
-                <FacebookIcon />
-              </SocialLink>
-            </div>
+    <footer
+      id="kontakt"
+      aria-labelledby="kontakt-naglowek"
+      className="scroll-mt-16 bg-ink text-paper"
+    >
+      <div className="container-x pt-20 pb-8 lg:pt-28">
+        <h2 id="kontakt-naglowek" className="sr-only">
+          Kontakt
+        </h2>
+        <Seen amount={0.6}>
+          <p role="img" aria-label="Piękna 14">
+            <Lettering text="PIĘKNA 14" />
+          </p>
+        </Seen>
+
+        <div className="mt-10 grid gap-10 text-lg leading-relaxed sm:grid-cols-2 lg:mt-14 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-start">
+          <address className="not-italic">
+            ul. Piękna 14
+            <br />
+            00-549 Warszawa
+          </address>
+
+          <div className="-my-2 flex flex-col items-start">
+            <a href="tel:+48000000000" className={LINK}>
+              000 000 000
+            </a>
+            <a href="mailto:kontakt@gowebly.pl" className={LINK}>
+              kontakt@gowebly.pl
+            </a>
           </div>
 
-          <div>
-            <h3 className="display mb-5 text-xs tracking-[0.24em] text-gold">Serwis</h3>
-            <ul className="space-y-3 text-sm text-cream/65">
-              {[
-                { href: "/#uslugi", label: "Usługi i cennik" },
-                { href: "/#barberzy", label: "Nasi barberzy" },
-                { href: "/#galeria", label: "Galeria" },
-                { href: "/rezerwacja", label: "Rezerwacja online" },
-                { href: "/profil", label: "Moje wizyty" },
-              ].map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="transition-colors hover:text-gold">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <dl className="grid grid-cols-[auto_auto] content-start justify-start gap-x-6">
+            {HOURS.map((row) => (
+              <div key={row.day} className="contents">
+                <dt className="text-muted-dark">{row.day}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
 
-          <div>
-            <h3 className="display mb-5 text-xs tracking-[0.24em] text-gold">Godziny</h3>
-            <ul className="space-y-3 text-sm">
-              {HOURS.map((h) => (
-                <li key={h.day} className="flex flex-col gap-0.5">
-                  <span className="text-cream/55">{h.day}</span>
-                  <span className="text-cream">{h.value}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="display mb-5 text-xs tracking-[0.24em] text-gold">Kontakt</h3>
-            <ul className="space-y-4 text-sm text-cream/65">
-              <li className="flex gap-3">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-gold" />
-                <span>
-                  ul. Piękna 14/2
-                  <br />
-                  00-549 Warszawa
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <Phone className="mt-0.5 size-4 shrink-0 text-gold" />
-                <a href="tel:+48221234567" className="transition-colors hover:text-gold">
-                  +48 22 123 45 67
-                </a>
-              </li>
-              <li className="flex gap-3">
-                <Mail className="mt-0.5 size-4 shrink-0 text-gold" />
-                <a
-                  href="mailto:kontakt@gowebly.pl"
-                  className="transition-colors hover:text-gold"
-                >
-                  kontakt@gowebly.pl
-                </a>
-              </li>
-              <li className="flex gap-3">
-                <Clock className="mt-0.5 size-4 shrink-0 text-gold" />
-                <span>Ostatnia rezerwacja 45 min przed zamknięciem</span>
-              </li>
-            </ul>
-            <ButtonLink href="/rezerwacja" size="sm" className="mt-6">
-              Umów wizytę
+          {booking && (
+            <ButtonLink
+              href="/rezerwacja"
+              variant="light"
+              size="lg"
+              className="w-full lg:w-auto"
+            >
+              Zarezerwuj termin
             </ButtonLink>
-          </div>
+          )}
         </div>
 
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-line-dark pt-8 text-xs text-muted-dark sm:flex-row">
-          <p className="text-center sm:text-left">
-            Strona pokazowa. Osoby, opinie, ceny i rezerwacje są przykładowe.
-          </p>
-          <p>
+        <p className="mt-16 flex flex-col gap-2 text-sm text-muted-dark sm:flex-row sm:justify-between lg:mt-24">
+          <span>Strona pokazowa. Osoby, ceny i rezerwacje są przykładowe.</span>
+          <span>
             Projekt:{" "}
-            <a href="https://www.gowebly.pl/" className="transition-colors hover:text-gold">
+            <a
+              href="https://www.gowebly.pl/"
+              className="transition-colors duration-200 hover:text-paper"
+            >
               GoWebly
             </a>
-          </p>
-        </div>
+          </span>
+        </p>
       </div>
     </footer>
-  );
-}
-
-function SocialLink({
-  href,
-  label,
-  children,
-}: {
-  href: string;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer noopener"
-      aria-label={label}
-      className="flex size-10 items-center justify-center border border-line-dark text-cream/60 transition-all duration-300 hover:border-gold hover:bg-gold hover:text-ink"
-    >
-      {children}
-    </a>
   );
 }

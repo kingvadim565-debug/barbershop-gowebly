@@ -11,8 +11,8 @@ export default async function AdminBookingsPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="display text-2xl">Rezerwacje</h1>
-        <p className="mt-1.5 text-sm text-muted">
+        <h1 className="display text-3xl">Rezerwacje</h1>
+        <p className="mt-2 text-muted">
           Potwierdzaj, rozliczaj i odwołuj wizyty. Zmiana statusu działa natychmiast.
         </p>
       </header>

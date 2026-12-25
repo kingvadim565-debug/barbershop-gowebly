@@ -47,7 +47,7 @@ export function Modal({
             exit={{ opacity: 0, y: 20, scale: 0.98 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[92svh] w-full max-w-xl overflow-y-auto border-2 border-gold/35 bg-paper p-6 shadow-2xl shadow-ink/40"
+            className="max-h-[92svh] w-full max-w-xl overflow-y-auto bg-paper p-6 shadow-2xl shadow-ink/40"
           >
             <div className="mb-6 flex items-start justify-between gap-4 border-b border-line pb-4">
               <div>
@@ -59,9 +59,9 @@ export function Modal({
               <button
                 onClick={onClose}
                 aria-label="Zamknij"
-                className="p-2 text-muted transition-colors hover:bg-cream hover:text-ink"
+                className="-mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center text-muted transition-colors hover:text-ink"
               >
-                <X className="size-4" />
+                <X className="size-5" />
               </button>
             </div>
             {children}

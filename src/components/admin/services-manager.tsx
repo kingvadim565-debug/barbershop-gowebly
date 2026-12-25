@@ -93,7 +93,7 @@ export function ServicesManager({ initial }: { initial: Service[] }) {
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <AnimatePresence initial={false}>
           {services.map((service) => (
             <motion.article
@@ -102,52 +102,51 @@ export function ServicesManager({ initial }: { initial: Service[] }) {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97 }}
-              className="overflow-hidden border border-sand bg-cream/50"
+              className="flex flex-col overflow-hidden bg-mist"
             >
-              <div className="relative aspect-16/9">
+              <div className="relative aspect-4/3">
                 <Image
                   src={service.image}
                   alt={service.name}
                   fill
                   sizes="(max-width: 640px) 100vw, 33vw"
-                  className="object-cover"
+                  className="object-cover grayscale"
                   unoptimized
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink-2 to-transparent" />
                 {service.popular && (
-                  <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-gold px-2 py-1 text-[10px] font-semibold text-ink">
+                  <span className="absolute top-3 left-3 flex items-center gap-1.5 bg-paper px-2.5 py-1 text-sm font-medium">
                     <Star className="size-3 fill-ink" />
                     Popularna
                   </span>
                 )}
               </div>
 
-              <div className="p-5">
+              <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="display text-lg leading-snug">{service.name}</h3>
-                  <span className="shrink-0 text-sm text-gold">
+                  <h3 className="text-lg leading-snug font-bold">{service.name}</h3>
+                  <span className="shrink-0 text-lg font-bold">
                     {PLN.format(service.price)}
                   </span>
                 </div>
 
-                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">
+                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
                   {service.description || "Brak opisu."}
                 </p>
 
-                <div className="mt-4 flex items-center gap-3 text-[11px] text-muted">
+                <div className="mt-4 mb-4 flex items-center gap-3 text-sm text-muted">
                   <span className="flex items-center gap-1">
-                    <Clock className="size-3" />
+                    <Clock className="size-3.5" />
                     {minutesToLabel(service.duration)}
                   </span>
-                  <span className="rounded-full border border-line px-2 py-0.5">
+                  <span>
                     {CATEGORIES.find((c) => c.id === service.category)?.label}
                   </span>
                 </div>
 
-                <div className="mt-5 flex items-center gap-2 border-t border-sand pt-4">
+                <div className="mt-auto flex items-center gap-1 border-t border-line pt-4">
                   <button
                     onClick={() => setEditing(service)}
-                    className="ml-auto p-2 text-muted transition-colors hover:bg-cream hover:text-ink"
+                    className="ml-auto flex size-11 shrink-0 items-center justify-center text-muted transition-colors hover:text-ink"
                     aria-label={`Edytuj ${service.name}`}
                   >
                     <Pencil className="size-4" />
@@ -155,7 +154,7 @@ export function ServicesManager({ initial }: { initial: Service[] }) {
                   <button
                     onClick={() => remove(service.id)}
                     disabled={busy === service.id}
-                    className="p-2 text-muted transition-colors hover:bg-red-700/8 hover:text-red-700"
+                    className="flex size-11 shrink-0 items-center justify-center text-muted transition-colors hover:text-red-700"
                     aria-label={`Usuń ${service.name}`}
                   >
                     {busy === service.id ? <Spinner /> : <Trash2 className="size-4" />}
@@ -273,15 +272,15 @@ function ServiceModal({
           type="button"
           onClick={() => set("popular", !form.popular)}
           className={cn(
-            "flex w-full items-center justify-between border px-4 py-3 text-sm transition-colors",
-            form.popular ? "border-gold bg-gold/8 text-gold" : "border-sand text-muted",
+            "flex w-full items-center justify-between border min-h-12 px-4 transition-colors",
+            form.popular ? "border-ink" : "border-line text-muted",
           )}
         >
           Wyróżnij jako popularną
           <span
             className={cn(
               "flex h-6 w-11 items-center rounded-full p-0.5 transition-colors",
-              form.popular ? "bg-gold" : "bg-sand",
+              form.popular ? "bg-ink" : "bg-line",
             )}
           >
             <span

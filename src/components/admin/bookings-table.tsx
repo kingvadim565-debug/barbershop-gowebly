@@ -73,14 +73,14 @@ export function BookingsTable({ initial }: { initial: BookingWithRelations[] }) 
               key={f.id}
               onClick={() => setFilter(f.id)}
               className={cn(
-                "shrink-0 display border px-3.5 py-2 text-[0.66rem] tracking-[0.16em] transition-all duration-300",
+                "min-h-11 shrink-0 border px-4 text-sm font-medium transition-colors duration-200",
                 filter === f.id
-                  ? "border-gold bg-gold text-ink"
-                  : "border-sand text-muted hover:border-gold hover:text-gold",
+                  ? "border-ink bg-ink text-paper"
+                  : "border-line text-muted hover:border-ink hover:text-ink",
               )}
             >
               {f.label}
-              <span className="ml-1.5 opacity-60">{counts(f.id)}</span>
+              <span className="ml-1.5 font-normal">{counts(f.id)}</span>
             </button>
           ))}
         </div>
@@ -103,11 +103,11 @@ export function BookingsTable({ initial }: { initial: BookingWithRelations[] }) 
           description="Zmień filtr lub wyczyść wyszukiwanie."
         />
       ) : (
-        <div className="overflow-hidden border border-sand">
+        <div className="border border-line">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[880px] text-sm">
-              <thead className="border-b border-sand bg-cream/70">
-                <tr className="text-left display text-[0.6rem] tracking-[0.2em] text-muted">
+            <table className="w-full min-w-[960px]">
+              <thead className="border-b border-line bg-mist">
+                <tr className="text-left text-sm text-muted">
                   <Th>Klient</Th>
                   <Th>Usługa</Th>
                   <Th>Barber</Th>
@@ -117,7 +117,7 @@ export function BookingsTable({ initial }: { initial: BookingWithRelations[] }) 
                   <Th className="text-right">Akcje</Th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-sand">
+              <tbody className="divide-y divide-line">
                 <AnimatePresence initial={false}>
                   {visible.map((b) => (
                     <motion.tr
@@ -126,14 +126,14 @@ export function BookingsTable({ initial }: { initial: BookingWithRelations[] }) 
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className="transition-colors hover:bg-cream/50"
+                      className="transition-colors hover:bg-mist"
                     >
                       <Td>
                         <div className="flex items-center gap-3">
                           <Avatar name={b.customerName} size={34} />
                           <div className="min-w-0">
                             <p className="truncate">{b.customerName}</p>
-                            <p className="truncate text-xs text-muted">
+                            <p className="truncate text-sm text-muted">
                               {b.customerPhone || b.customerEmail || `nr ${b.code}`}
                             </p>
                           </div>
@@ -141,14 +141,14 @@ export function BookingsTable({ initial }: { initial: BookingWithRelations[] }) 
                       </Td>
                       <Td>
                         <p className="truncate">{b.service?.name ?? "—"}</p>
-                        <p className="text-xs text-muted">{b.duration} min</p>
+                        <p className="text-sm text-muted">{b.duration} min</p>
                       </Td>
                       <Td className="text-muted">{b.barber?.name ?? "—"}</Td>
                       <Td>
                         <p>{formatDateShort(b.date)}</p>
-                        <p className="text-xs text-muted">godz. {b.time}</p>
+                        <p className="text-sm text-muted">godz. {b.time}</p>
                       </Td>
-                      <Td className="text-gold">{PLN.format(b.price)}</Td>
+                      <Td className="font-medium">{PLN.format(b.price)}</Td>
                       <Td>
                         <StatusBadge status={b.status} />
                       </Td>
@@ -163,7 +163,7 @@ export function BookingsTable({ initial }: { initial: BookingWithRelations[] }) 
                                 onChange={(e) =>
                                   changeStatus(b.id, e.target.value as BookingStatus)
                                 }
-                                className="h-9 w-36 text-xs"
+                                className="h-11! w-40 text-sm!"
                                 aria-label="Zmień status"
                               >
                                 {(Object.keys(STATUS_META) as BookingStatus[]).map((s) => (
@@ -195,7 +195,7 @@ export function BookingsTable({ initial }: { initial: BookingWithRelations[] }) 
                               ) : (
                                 <button
                                   onClick={() => setConfirmDelete(b.id)}
-                                  className="p-2 text-muted transition-colors hover:bg-red-700/8 hover:text-red-700"
+                                  className="flex size-11 shrink-0 items-center justify-center text-muted transition-colors hover:text-red-700"
                                   aria-label="Usuń rezerwację"
                                 >
                                   <Trash2 className="size-4" />

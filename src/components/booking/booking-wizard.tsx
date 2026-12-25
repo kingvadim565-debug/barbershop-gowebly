@@ -1,67 +1,76 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
-  Check,
   CircleAlert,
-  Clock,
-  PartyPopper,
   Scissors,
   User,
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
-import { Spinner, Stars } from "@/components/ui/misc";
+import { Spinner } from "@/components/ui/misc";
+import { Money } from "@/components/ui/money";
+import { Portrait } from "@/components/ui/portrait";
+import { inPhotoOrder } from "@/lib/team-photo";
 import type { Barber, BookingWithRelations, PublicUser, Service } from "@/lib/types";
 import {
-  PLN,
+  MONTHS,
   WEEKDAYS,
-  addDays,
   cn,
   formatDate,
   minutesToLabel,
-  plural,
-  toISODate,
+  shiftDate,
+  weekdayOf,
 } from "@/lib/utils";
 
-const STEPS = ["Usługa", "Barber", "Termin", "Podsumowanie"] as const;
+const STEPS = ["Usługa", "Barber", "Termin", "Dane"] as const;
 const EASE = [0.22, 1, 0.36, 1] as const;
+const STEP_TITLE = "display text-[1.6rem] sm:text-4xl";
+
+interface Slot {
+  time: string;
+  available: boolean;
+}
+
+/** Wybór z linku: usługa z cennika, termin ze strony głównej albo komplet po zalogowaniu. */
+export interface BookingPreset {
+  service: string;
+  barber: string;
+  date: string;
+  time: string;
+}
 
 interface Props {
   services: Service[];
   barbers: Barber[];
   user: PublicUser | null;
-  preselectedService?: string;
-  preselectedBarber?: string;
+  /** dzisiejsza data w salonie */
+  today: string;
+  preset: BookingPreset;
 }
 
-export function BookingWizard({
-  services,
-  barbers,
-  user,
-  preselectedService,
-  preselectedBarber,
-}: Props) {
+export function BookingWizard({ services, barbers, user, today, preset }: Props) {
   const router = useRouter();
-  const [step, setStep] = useState(0);
-  const [serviceId, setServiceId] = useState(preselectedService ?? "");
-  const [barberId, setBarberId] = useState(preselectedBarber ?? "");
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
+  const [step, setStep] = useState(() => {
+    const missing = [preset.service, preset.barber, preset.time].findIndex((v) => !v);
+    return missing === -1 ? STEPS.length - 1 : missing;
+  });
+  const [serviceId, setServiceId] = useState(preset.service);
+  const [barberId, setBarberId] = useState(preset.barber);
+  const [date, setDate] = useState(preset.date);
+  const [wantedTime, setWantedTime] = useState(preset.time);
   const [notes, setNotes] = useState("");
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
 
-  const [slots, setSlots] = useState<{ time: string; available: boolean }[]>([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [loaded, setLoaded] = useState<{ key: string; slots: Slot[] } | null>(null);
+  const [reload, setReload] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<BookingWithRelations | null>(null);
@@ -69,36 +78,63 @@ export function BookingWizard({
   const service = services.find((s) => s.id === serviceId) ?? null;
   const barber = barbers.find((b) => b.id === barberId) ?? null;
 
-  const days = useMemo(() => {
-    const today = new Date();
-    return Array.from({ length: 21 }, (_, i) => addDays(today, i));
-  }, []);
+  const days = useMemo(
+    () => Array.from({ length: 21 }, (_, i) => shiftDate(today, i)),
+    [today],
+  );
 
-  const loadSlots = useCallback(async () => {
-    if (!barberId || !date || !service) return;
-    setLoadingSlots(true);
-    try {
-      const res = await fetch(
-        `/api/availability?barberId=${barberId}&date=${date}&duration=${service.duration}`,
-        { cache: "no-store" },
-      );
-      const data = await res.json();
-      setSlots(data.slots ?? []);
-    } finally {
-      setLoadingSlots(false);
-    }
-  }, [barberId, date, service]);
+  const query =
+    service && barber && date
+      ? new URLSearchParams({ barberId, date, duration: String(service.duration) }).toString()
+      : "";
 
   useEffect(() => {
-    setTime("");
-    void loadSlots();
-  }, [loadSlots]);
+    if (!query) return;
+    const abort = new AbortController();
+    fetch(`/api/availability?${query}`, { cache: "no-store", signal: abort.signal })
+      .then((res) => res.json())
+      .then((data: { slots?: Slot[] }) => setLoaded({ key: query, slots: data.slots ?? [] }))
+      .catch(() => {
+        if (abort.signal.aborted) return;
+        setLoaded({ key: query, slots: [] });
+        setError("Nie udało się sprawdzić wolnych godzin. Odśwież stronę.");
+      });
+    return () => abort.abort();
+  }, [query, reload]);
 
-  const canContinue = [Boolean(service), Boolean(barber), Boolean(date && time), true][step];
+  const loadingSlots = Boolean(query) && loaded?.key !== query;
+  const slots = loadingSlots ? [] : (loaded?.slots ?? []);
+  // Dłuższa usługa albo inny barber może unieważnić wybraną wcześniej godzinę
+  const fits = slots.some((slot) => slot.time === wantedTime && slot.available);
+  const time = loadingSlots || fits ? wantedTime : "";
+
+  const complete = [Boolean(service), Boolean(barber), Boolean(date && time)];
+  const missing = complete.indexOf(false);
+  const maxStep = missing === -1 ? STEPS.length - 1 : missing;
+  const current = Math.min(step, maxStep);
+
+  const top = useRef<HTMLDivElement>(null);
+
+  /** Nowy krok zaczyna się od góry, także gdy przycisk był daleko na dole. */
+  const goTo = (next: number) => {
+    setStep(next);
+    if (top.current && top.current.getBoundingClientRect().top < 0)
+      top.current.scrollIntoView({ block: "start" });
+  };
+
+  const goNext = () => {
+    const next = complete.findIndex((done, i) => i > current && !done);
+    goTo(next === -1 ? STEPS.length - 1 : next);
+  };
+
+  /** Po zalogowaniu gość wraca do tego samego wyboru. */
+  const loginHref = `/logowanie?next=${encodeURIComponent(
+    `/rezerwacja?${new URLSearchParams({ service: serviceId, barber: barberId, date, time })}`,
+  )}`;
 
   const submit = async () => {
     if (!user) {
-      router.push("/logowanie?next=/rezerwacja");
+      router.push(loginHref);
       return;
     }
     setSubmitting(true);
@@ -121,7 +157,7 @@ export function BookingWizard({
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Nie udało się zapisać rezerwacji.");
-        if (res.status === 409) void loadSlots();
+        if (res.status === 409) setReload((n) => n + 1);
         return;
       }
       setDone(data.booking);
@@ -136,40 +172,48 @@ export function BookingWizard({
   if (done) return <Confirmation booking={done} />;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_360px] lg:gap-14">
-      <div>
-        <Stepper step={step} onSelect={setStep} maxStep={maxReachable(service, barber, date, time)} />
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14">
+      <div ref={top} className="scroll-mt-24">
+        <Stepper step={current} onSelect={goTo} maxStep={maxStep} />
 
         <div className="mt-10">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={step}
+              key={current}
               initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.35, ease: EASE }}
             >
-              {step === 0 && (
+              {current === 0 && (
                 <StepServices services={services} value={serviceId} onChange={setServiceId} />
               )}
-              {step === 1 && (
+              {current === 1 && (
                 <StepBarbers barbers={barbers} value={barberId} onChange={setBarberId} />
               )}
-              {step === 2 && (
+              {current === 2 && (
                 <StepSchedule
                   days={days}
                   barber={barber}
                   date={date}
                   time={time}
+                  lostTime={time ? "" : wantedTime}
                   slots={slots}
                   loading={loadingSlots}
                   onDate={setDate}
-                  onTime={setTime}
+                  onTime={setWantedTime}
                 />
               )}
-              {step === 3 && (
+              {current === 3 && !user && (
+                <div>
+                  <h2 className={STEP_TITLE}>Zaloguj się</h2>
+                  <p className="mt-3 max-w-xl leading-relaxed text-pretty text-muted">
+                    Twój wybór zostanie zapamiętany. To strona pokazowa, więc wizyta jest próbna.
+                  </p>
+                </div>
+              )}
+              {current === 3 && user && (
                 <StepSummary
-                  user={user}
                   name={name}
                   phone={phone}
                   email={email}
@@ -191,23 +235,23 @@ export function BookingWizard({
           </p>
         )}
 
-        <div className="mt-10 flex items-center justify-between gap-4 border-t border-sand pt-6">
+        <div className="mt-10 flex items-center justify-between gap-4 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:mx-[calc(-1*clamp(1rem,2.3vw,2.5rem))] max-lg:border-t max-lg:border-line max-lg:bg-paper max-lg:px-[clamp(1rem,2.3vw,2.5rem)] max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <Button
             variant="ghost"
-            onClick={() => setStep((s) => Math.max(0, s - 1))}
-            disabled={step === 0}
+            onClick={() => goTo(current - 1)}
+            className={cn("px-0!", current === 0 && "invisible")}
           >
             <ArrowLeft className="size-4" />
             Wstecz
           </Button>
 
-          {step < 3 ? (
-            <Button onClick={() => setStep((s) => s + 1)} disabled={!canContinue}>
+          {current < 3 ? (
+            <Button onClick={goNext} disabled={!complete[current]}>
               Dalej
               <ArrowRight className="size-4" />
             </Button>
           ) : (
-            <Button onClick={submit} disabled={submitting}>
+            <Button onClick={submit} disabled={submitting || loadingSlots}>
               {submitting && <Spinner />}
               {user ? "Potwierdź rezerwację" : "Zaloguj się i zarezerwuj"}
             </Button>
@@ -215,22 +259,16 @@ export function BookingWizard({
         </div>
       </div>
 
-      <Summary service={service} barber={barber} date={date} time={time} />
+      <Summary
+        service={service}
+        barber={barber}
+        date={date}
+        time={time}
+        className={cn(current < STEPS.length - 1 && "max-lg:hidden")}
+      />
     </div>
   );
 }
-
-const maxReachable = (
-  service: Service | null,
-  barber: Barber | null,
-  date: string,
-  time: string,
-) => {
-  if (!service) return 0;
-  if (!barber) return 1;
-  if (!date || !time) return 2;
-  return 3;
-};
 
 /* -------------------------------------------------------------------------- */
 
@@ -244,49 +282,33 @@ function Stepper({
   onSelect: (i: number) => void;
 }) {
   return (
-    <ol className="flex items-center gap-2 sm:gap-3">
-      {STEPS.map((label, i) => {
-        const state = i === step ? "current" : i < step ? "done" : "todo";
-        return (
-          <li key={label} className="flex flex-1 items-center gap-2 sm:gap-3">
-            <button
-              onClick={() => i <= maxStep && onSelect(i)}
-              disabled={i > maxStep}
-              className="flex min-w-0 flex-1 flex-col gap-2 text-left disabled:cursor-not-allowed"
-            >
-              <span
-                className={cn(
-                  "h-0.5 w-full transition-colors duration-500",
-                  state === "todo" ? "bg-sand" : "bg-gold",
-                )}
-              />
-              <span className="flex items-center gap-2">
-                <span
-                  className={cn(
-                    "flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] transition-colors duration-300",
-                    state === "done" && "bg-gold text-ink",
-                    state === "current" && "border border-gold text-gold",
-                    state === "todo" && "border border-sand text-muted",
-                  )}
-                >
-                  {state === "done" ? <Check className="size-3" /> : i + 1}
-                </span>
-                <span
-                  className={cn(
-                    "truncate text-xs transition-colors duration-300",
-                    state === "todo" ? "text-muted" : "text-ink",
-                  )}
-                >
-                  {label}
-                </span>
-              </span>
-            </button>
-          </li>
-        );
-      })}
+    <ol className="grid grid-cols-4 gap-2 sm:gap-3">
+      {STEPS.map((label, i) => (
+        <li key={label}>
+          <button
+            onClick={() => onSelect(i)}
+            disabled={i > maxStep}
+            aria-current={i === step ? "step" : undefined}
+            className={cn(
+              "min-h-11 w-full border-t-4 pt-2.5 text-left text-sm transition-colors duration-300 sm:text-base",
+              i <= step ? "border-ink" : "border-line",
+              i === step ? "font-semibold" : "text-muted enabled:hover:text-ink",
+            )}
+          >
+            {label}
+          </button>
+        </li>
+      ))}
     </ol>
   );
 }
+
+/** Wygląd karty do wyboru: zaznaczona jest czarna. */
+const option = (selected: boolean) =>
+  cn(
+    "border transition-colors duration-200",
+    selected ? "border-ink bg-ink text-paper" : "border-line hover:border-ink",
+  );
 
 function StepServices({
   services,
@@ -299,44 +321,32 @@ function StepServices({
 }) {
   return (
     <div>
-      <h2 className="display text-3xl">Co dziś robimy?</h2>
-      <p className="mt-2 text-sm text-muted">Ceny i czas trwania są ostateczne.</p>
+      <h2 className={STEP_TITLE}>Co dziś robimy?</h2>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+      <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2">
         {services.map((s) => (
           <button
             key={s.id}
             onClick={() => onChange(s.id)}
+            aria-pressed={value === s.id}
             className={cn(
-              "group flex gap-4 border p-3 text-left transition-all duration-300",
-              value === s.id
-                ? "border-gold bg-gold/8"
-                : "border-sand bg-paper hover:border-gold",
+              option(value === s.id),
+              "grid grid-cols-[5.75rem_minmax(0,1fr)] items-start gap-x-3 p-4 text-left sm:p-5",
             )}
           >
-            <div className="relative size-20 shrink-0 overflow-hidden">
-              <Image
-                src={s.image}
-                alt={s.name}
-                fill
-                sizes="80px"
-                className="object-cover"
-                unoptimized
-              />
-            </div>
-            <div className="min-w-0 flex-1 py-1">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-sm font-medium">{s.name}</h3>
-                <span className="shrink-0 text-sm text-gold">{PLN.format(s.price)}</span>
-              </div>
-              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
-                {s.description}
-              </p>
-              <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
-                <Clock className="size-3" />
+            <Money value={s.price} className="text-[2.1rem]" />
+            <span className="-mt-1">
+              <span className="block font-bold">{s.name}</span>
+              <span
+                className={cn(
+                  "mt-0.5 block text-sm leading-relaxed",
+                  value === s.id ? "text-paper/75" : "text-muted",
+                )}
+              >
                 {minutesToLabel(s.duration)}
-              </p>
-            </div>
+                <span className="hidden sm:block">{s.description}</span>
+              </span>
+            </span>
           </button>
         ))}
       </div>
@@ -355,58 +365,33 @@ function StepBarbers({
 }) {
   return (
     <div>
-      <h2 className="display text-3xl">Kto ma się tym zająć?</h2>
-      <p className="mt-2 text-sm text-muted">
-        Każdy z zespołu wykona każdą usługę — wybierz według stylu lub dostępności.
-      </p>
+      <h2 className={STEP_TITLE}>Kto ma się tym zająć?</h2>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
-        {barbers.map((b) => (
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 lg:grid-cols-4">
+        {inPhotoOrder(barbers).map((b) => (
           <button
             key={b.id}
             onClick={() => onChange(b.id)}
-            className={cn(
-              "flex gap-4 border p-3 text-left transition-all duration-300",
-              value === b.id
-                ? "border-gold bg-gold/8"
-                : "border-sand bg-paper hover:border-gold",
-            )}
+            aria-pressed={value === b.id}
+            className={cn(option(value === b.id), "flex flex-col text-left")}
           >
-            <div className="relative size-20 shrink-0 overflow-hidden">
-              <Image
-                src={b.image}
-                alt={b.name}
-                fill
-                sizes="80px"
-                className="object-cover"
-                unoptimized
-              />
-            </div>
-            <div className="min-w-0 flex-1 py-1">
-              <h3 className="text-sm font-medium">{b.name}</h3>
-              <p className="mt-0.5 text-[11px] text-gold">{b.role}</p>
-              <div className="mt-2 flex items-center gap-2">
-                <Stars value={b.rating} size={12} />
-                <span className="text-[11px] text-muted">
-                  {b.reviews} {plural(b.reviews, "opinia", "opinie", "opinii")}
-                </span>
-              </div>
-              <div className="mt-2 flex gap-1">
-                {WEEKDAYS.map((d, i) => (
-                  <span
-                    key={d}
-                    className={cn(
-                      "display flex size-4 items-center justify-center text-[0.55rem]",
-                      b.workdays.includes(i)
-                        ? "bg-gold/25 text-gold-3"
-                        : "bg-cream-2 text-muted/45",
-                    )}
-                  >
-                    {d[0]}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <Portrait
+              barber={b}
+              sizes="(min-width: 1024px) 18vw, 65vw"
+              eager
+              className="aspect-[352/470] w-full"
+            />
+            <span className="block flex-1 p-3 sm:p-4">
+              <span className="block leading-tight font-bold">{b.name}</span>
+              <span
+                className={cn(
+                  "mt-1 block text-sm first-letter:uppercase",
+                  value === b.id ? "text-paper/75" : "text-muted",
+                )}
+              >
+                {b.specialties.join(", ")}
+              </span>
+            </span>
           </button>
         ))}
       </div>
@@ -419,71 +404,73 @@ function StepSchedule({
   barber,
   date,
   time,
+  lostTime,
   slots,
   loading,
   onDate,
   onTime,
 }: {
-  days: Date[];
+  days: string[];
   barber: Barber | null;
   date: string;
   time: string;
-  slots: { time: string; available: boolean }[];
+  /** wybrana wcześniej godzina, która już nie pasuje */
+  lostTime: string;
+  slots: Slot[];
   loading: boolean;
   onDate: (d: string) => void;
   onTime: (t: string) => void;
 }) {
-  const worksOn = (d: Date) => barber?.workdays.includes(d.getDay()) ?? false;
-
   return (
     <div>
-      <h2 className="display text-3xl">Kiedy Ci pasuje?</h2>
-      <p className="mt-2 text-sm text-muted">
-        Pokazujemy wyłącznie realnie wolne godziny w grafiku barbera.
-      </p>
+      <h2 className={STEP_TITLE}>Kiedy Ci pasuje?</h2>
 
-      <div className="no-scrollbar -mx-1 mt-8 flex gap-2 overflow-x-auto px-1 pb-2">
-        {days.map((d) => {
-          const iso = toISODate(d);
-          const enabled = worksOn(d);
+      {/* Trzy pełne tygodnie od dziś, więc każda kolumna to jeden dzień tygodnia */}
+      <div className="mt-6 grid grid-cols-7 gap-1.5 sm:mt-8 sm:gap-2">
+        {days.slice(0, 7).map((iso) => (
+          <span key={iso} aria-hidden className="pb-1 text-center text-sm text-muted">
+            {WEEKDAYS[weekdayOf(iso)]}
+          </span>
+        ))}
+        {days.map((iso, i) => {
+          const [, month, day] = iso.split("-").map(Number);
           return (
             <button
               key={iso}
-              onClick={() => enabled && onDate(iso)}
-              disabled={!enabled}
+              onClick={() => onDate(iso)}
+              disabled={!barber?.workdays.includes(weekdayOf(iso))}
+              aria-label={formatDate(iso)}
+              aria-pressed={date === iso}
               className={cn(
-                "flex w-16 shrink-0 flex-col items-center gap-1 border py-3 transition-all duration-300",
-                date === iso
-                  ? "border-gold bg-gold text-ink"
-                  : enabled
-                    ? "border-sand bg-paper hover:border-gold"
-                    : "cursor-not-allowed border-sand/50 bg-cream/40 opacity-40",
+                option(date === iso),
+                "flex h-14 flex-col items-center justify-center gap-1 disabled:pointer-events-none disabled:opacity-35 sm:h-16",
               )}
             >
-              <span className="text-[10px] tracking-wider uppercase opacity-70">
-                {WEEKDAYS[d.getDay()]}
-              </span>
-              <span className="display text-xl leading-none">{d.getDate()}</span>
-              <span className="text-[10px] opacity-60">
-                {d.toLocaleDateString("pl-PL", { month: "short" })}
-              </span>
+              <span className="display text-xl leading-none sm:text-2xl">{day}</span>
+              {(i === 0 || day === 1) && (
+                <span className="text-xs leading-none">{MONTHS[month - 1].slice(0, 3)}</span>
+              )}
             </button>
           );
         })}
       </div>
 
       <div className="mt-8">
-        <p className="mb-4 flex items-center gap-2 text-xs tracking-wider text-muted uppercase">
-          <CalendarDays className="size-3.5" />
+        <p className="mb-4 font-medium">
           {date ? formatDate(date) : "Wybierz dzień powyżej"}
         </p>
+        {lostTime && !loading && slots.length > 0 && (
+          <p role="status" className="mb-4 bg-mist px-4 py-3">
+            Godzina {lostTime} nie pasuje do tego wyboru. Wybierz inną.
+          </p>
+        )}
 
         {loading ? (
-          <div className="flex items-center gap-2 py-10 text-sm text-muted">
+          <div className="flex items-center gap-2 py-10 text-muted">
             <Spinner /> Sprawdzam dostępność…
           </div>
         ) : !date ? null : slots.length === 0 ? (
-          <p className="border border-sand bg-cream/50 px-4 py-6 text-sm text-muted">
+          <p className="bg-mist px-4 py-6 text-muted">
             Brak wolnych godzin tego dnia. Wybierz inny termin lub innego barbera.
           </p>
         ) : (
@@ -493,13 +480,10 @@ function StepSchedule({
                 key={slot.time}
                 onClick={() => slot.available && onTime(slot.time)}
                 disabled={!slot.available}
+                aria-pressed={time === slot.time}
                 className={cn(
-                  "border py-3 text-sm transition-all duration-300",
-                  time === slot.time
-                    ? "border-gold bg-gold text-ink"
-                    : slot.available
-                      ? "border-sand bg-paper hover:border-gold"
-                      : "cursor-not-allowed border-sand/50 text-muted/40 line-through",
+                  option(time === slot.time),
+                  "h-12 font-medium disabled:pointer-events-none disabled:line-through disabled:opacity-35",
                 )}
               >
                 {slot.time}
@@ -513,7 +497,6 @@ function StepSchedule({
 }
 
 function StepSummary({
-  user,
   name,
   phone,
   email,
@@ -523,7 +506,6 @@ function StepSummary({
   onEmail,
   onNotes,
 }: {
-  user: PublicUser | null;
   name: string;
   phone: string;
   email: string;
@@ -535,22 +517,10 @@ function StepSummary({
 }) {
   return (
     <div>
-      <h2 className="display text-3xl">Dane kontaktowe</h2>
-      <p className="mt-2 text-sm text-muted">
+      <h2 className={STEP_TITLE}>Dane kontaktowe</h2>
+      <p className="mt-3 text-muted">
         To strona pokazowa, więc wizyta jest próbna. Telefonu i e-maila nie zapisujemy.
       </p>
-
-      {!user && (
-        <div className="mt-6 border border-gold/40 bg-gold/10 p-5">
-          <p className="text-sm text-gold-2">
-            Aby dokończyć rezerwację, zaloguj się lub załóż konto — zajmie to chwilę, a
-            wizyty znajdziesz potem w swoim profilu.
-          </p>
-          <ButtonLink href="/logowanie?next=/rezerwacja" size="sm" className="mt-4">
-            Przejdź do logowania
-          </ButtonLink>
-        </div>
-      )}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <Field label="Imię i nazwisko">
@@ -574,7 +544,7 @@ function StepSummary({
         </Field>
         <Field
           label="Uwagi dla barbera"
-          hint="Opcjonalnie — np. „boki na 1, góra bez zmian”."
+          hint="Opcjonalnie, np. „boki na 1, góra bez zmian”."
           className="sm:col-span-2"
         >
           <Textarea
@@ -596,22 +566,24 @@ function Summary({
   barber,
   date,
   time,
+  className,
 }: {
   service: Service | null;
   barber: Barber | null;
   date: string;
   time: string;
+  className?: string;
 }) {
   return (
-    <aside className="lg:sticky lg:top-28 lg:self-start">
-      <div className="border border-sand bg-cream/60 p-6">
-        <p className="eyebrow mb-5">Twoja rezerwacja</p>
+    <aside className={cn("lg:sticky lg:top-28 lg:self-start", className)}>
+      <div className="bg-mist p-6">
+        <p className="mb-2 text-xl font-bold">Twoja wizyta</p>
 
         <Row icon={<Scissors className="size-4" />} label="Usługa">
           {service ? (
             <>
               <span className="block">{service.name}</span>
-              <span className="text-xs text-muted">{minutesToLabel(service.duration)}</span>
+              <span className="text-muted">{minutesToLabel(service.duration)}</span>
             </>
           ) : (
             <span className="text-muted">—</span>
@@ -626,24 +598,21 @@ function Summary({
           {date && time ? (
             <>
               <span className="block">{formatDate(date)}</span>
-              <span className="text-xs text-muted">godz. {time}</span>
+              <span className="text-muted">godz. {time}</span>
             </>
           ) : (
             <span className="text-muted">—</span>
           )}
         </Row>
 
-        <div className="mt-6 flex items-end justify-between border-t border-sand pt-5">
-          <span className="text-sm text-muted">Do zapłaty w salonie</span>
-          <span className="display gold-foil text-2xl">
-            {service ? PLN.format(service.price) : "—"}
-          </span>
+        <div className="mt-6 flex items-end justify-between gap-4">
+          <span className="text-sm leading-none text-muted">Do zapłaty w salonie</span>
+          {service ? <Money value={service.price} className="text-3xl" /> : "—"}
         </div>
       </div>
 
-      <p className="mt-4 px-1 text-xs leading-relaxed text-muted">
-        Rezerwację możesz bezpłatnie odwołać do 12 godzin przed wizytą — z poziomu
-        swojego profilu.
+      <p className="mt-4 text-sm leading-relaxed text-muted">
+        Wizytę odwołasz bezpłatnie w swoim profilu do 12 godzin przed terminem.
       </p>
     </aside>
   );
@@ -659,11 +628,11 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3 border-b border-sand py-3.5 last:border-0">
-      <span className="mt-0.5 text-gold">{icon}</span>
+    <div className="flex items-start gap-3 border-b border-line py-3.5">
+      <span className="mt-0.5 text-muted">{icon}</span>
       <div className="min-w-0 flex-1">
-        <p className="display text-[0.62rem] tracking-[0.2em] text-muted">{label}</p>
-        <div className="mt-1 text-sm">{children}</div>
+        <p className="text-sm text-muted">{label}</p>
+        <div className="mt-0.5">{children}</div>
       </div>
     </div>
   );
@@ -675,19 +644,15 @@ function Confirmation({ booking }: { booking: BookingWithRelations }) {
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, ease: EASE }}
-      className="mx-auto max-w-lg text-center"
+      className="max-w-xl"
     >
-      <span className="mx-auto flex size-16 items-center justify-center rounded-full border border-gold/40 bg-gold/12 text-gold">
-        <PartyPopper className="size-7" />
-      </span>
-
-      <h2 className="mt-8 display text-4xl">Termin zaklepany</h2>
-      <p className="mt-3 text-sm text-muted">
+      <h2 className="display text-4xl sm:text-6xl">Termin zaklepany</h2>
+      <p className="mt-5 text-lg leading-relaxed text-muted">
         To rezerwacja próbna, nikt jej nie zrealizuje. Numer:{" "}
-        <strong className="text-gold">{booking.code}</strong>
+        <strong className="text-ink">{booking.code}</strong>
       </p>
 
-      <div className="mt-8 border border-sand bg-cream/60 p-6 text-left">
+      <div className="mt-8 bg-mist p-6">
         <Row icon={<Scissors className="size-4" />} label="Usługa">
           {booking.service?.name}
         </Row>
@@ -697,22 +662,17 @@ function Confirmation({ booking }: { booking: BookingWithRelations }) {
         <Row icon={<CalendarDays className="size-4" />} label="Termin">
           {formatDate(booking.date)}, godz. {booking.time}
         </Row>
-        <div className="mt-5 flex items-center justify-between border-t border-sand pt-5">
-          <span className="text-sm text-muted">Do zapłaty w salonie</span>
-          <span className="display gold-foil text-2xl">
-            {PLN.format(booking.price)}
-          </span>
+        <div className="mt-6 flex items-end justify-between gap-4">
+          <span className="text-sm leading-none text-muted">Do zapłaty w salonie</span>
+          <Money value={booking.price} className="text-3xl" />
         </div>
       </div>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <ButtonLink href="/profil">Zobacz moje wizyty</ButtonLink>
-        <Link
-          href="/"
-          className="display inline-flex h-11 items-center justify-center px-6 text-[0.7rem] tracking-[0.18em] text-muted transition-colors hover:text-ink"
-        >
+        <ButtonLink href="/" variant="ghost">
           Wróć na stronę główną
-        </Link>
+        </ButtonLink>
       </div>
     </motion.div>
   );

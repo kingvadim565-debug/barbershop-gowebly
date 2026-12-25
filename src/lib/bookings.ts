@@ -1,6 +1,6 @@
 import { readDB } from "./db";
-import type { Booking, BookingWithRelations } from "./types";
-import { weekdayOf } from "./utils";
+import type { Booking, BookingWithRelations, FreeSlot } from "./types";
+import { shiftDate, weekdayOf } from "./utils";
 
 const SLOT_STEP = 30; // minuty
 
@@ -11,6 +11,18 @@ const toMinutes = (hhmm: string) => {
 
 const toLabel = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+/** Zegar salonu. Serwer bywa w innej strefie, a „dziś" liczy się w Warszawie. */
+export function salonNow(): { date: string; minutes: number } {
+  const [date, time] = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Warsaw",
+    dateStyle: "short",
+    timeStyle: "short",
+  })
+    .format(new Date())
+    .split(" ");
+  return { date, minutes: toMinutes(time) };
+}
 
 const BLOCKING: Booking["status"][] = ["pending", "confirmed", "completed"];
 
@@ -37,18 +49,32 @@ export async function getAvailability(
     )
     .map((b) => ({ start: toMinutes(b.time), end: toMinutes(b.time) + b.duration }));
 
-  const now = new Date();
-  const isToday = date === new Intl.DateTimeFormat("sv-SE").format(now);
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const now = salonNow();
+  const isToday = date === now.date;
 
   const slots: { time: string; available: boolean }[] = [];
   for (let start = open; start + duration <= close; start += SLOT_STEP) {
     const end = start + duration;
     const collides = taken.some((t) => start < t.end && end > t.start);
-    const tooLate = isToday && start < nowMinutes + 60;
+    const tooLate = isToday && start < now.minutes + 60;
     slots.push({ time: toLabel(start), available: !collides && !tooLate });
   }
   return slots;
+}
+
+const DAYS_AHEAD = 21;
+const TYPICAL_VISIT = 45;
+
+/** Najbliższy dzień z wolnymi godzinami barbera, do trzech tygodni naprzód. */
+export async function freeSlots(barberId: string, count: number): Promise<FreeSlot[]> {
+  const today = salonNow().date;
+  for (let daysAway = 0; daysAway < DAYS_AHEAD; daysAway++) {
+    const date = shiftDate(today, daysAway);
+    const free = (await getAvailability(barberId, date, TYPICAL_VISIT)).filter((s) => s.available);
+    if (free.length > 0)
+      return free.slice(0, count).map(({ time }) => ({ barberId, date, time, daysAway }));
+  }
+  return [];
 }
 
 export async function isSlotFree(

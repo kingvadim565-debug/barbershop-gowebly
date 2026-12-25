@@ -9,7 +9,7 @@ import { readDB } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Mój profil",
-  description: "Twoje wizyty w GoWebly Barber Club — zaplanowane i historyczne.",
+  description: "Twoje wizyty: zaplanowane i historyczne.",
 };
 
 export const dynamic = "force-dynamic";

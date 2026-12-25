@@ -1,4 +1,4 @@
-import type { BookingStatus } from "./types";
+import type { BookingStatus, FreeSlot } from "./types";
 
 export function cn(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ");
@@ -70,17 +70,40 @@ export function addDays(date: Date, days: number): Date {
   return next;
 }
 
+/** Przesuwa datę ISO o dni, niezależnie od strefy czasowej. */
+export function shiftDate(date: string, days: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** „dziś", „jutro", „sob. 27.12" */
+export function slotDay(slot: FreeSlot): string {
+  return (
+    ["dziś", "jutro"][slot.daysAway] ??
+    `${WEEKDAYS[weekdayOf(slot.date)].toLowerCase()}. ${formatDateShort(slot.date).slice(0, 5)}`
+  );
+}
+
+/** „dziś, 16:30" */
+export function slotLabel(slot: FreeSlot): string {
+  return `${slotDay(slot)}, ${slot.time}`;
+}
+
+export function slotHref(slot: FreeSlot): string {
+  return `/rezerwacja?barber=${slot.barberId}&date=${slot.date}&time=${slot.time}`;
+}
+
+/** Adres powrotu po zalogowaniu. Przyjmuje tylko strony tego serwisu. */
+export function localPath(path: string | null, fallback: string): string {
+  return path && /^\/(?![/\\])/.test(path) ? path : fallback;
+}
+
 /** Czy termin (data + godzina) jest już za nami. */
 export function isPast(date: string, time: string): boolean {
   return new Date(`${date}T${time}:00`).getTime() < Date.now();
 }
 
-export function minutesToLabel(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return m ? `${h} godz. ${m} min` : `${h} godz.`;
-}
+export const minutesToLabel = (minutes: number) => `${minutes} min`;
 
 export const STATUS_META: Record<
   BookingStatus,
