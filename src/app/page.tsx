@@ -1,10 +1,13 @@
-import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { Hero } from "@/components/home/hero";
-import { Services } from "@/components/home/services";
+import { About } from "@/components/home/about";
+import { Band } from "@/components/home/band";
 import { Barbers } from "@/components/home/barbers";
 import { Gallery } from "@/components/home/gallery";
-import { BookingBar } from "@/components/home/booking-bar";
+import { HomeHeader } from "@/components/home/header";
+import { Hero } from "@/components/home/hero";
+import { Perks } from "@/components/home/perks";
+import { BookingTab, Reveal } from "@/components/home/reveal";
+import { Services } from "@/components/home/services";
 import { freeSlots } from "@/lib/bookings";
 import { readDB } from "@/lib/db";
 import { inPhotoOrder } from "@/lib/team-photo";
@@ -17,25 +20,25 @@ export default async function HomePage() {
   const team = await Promise.all(
     barbers.map(async (barber) => ({ barber, slots: await freeSlots(barber.id, 3) })),
   );
-
-  const soonest = team
-    .flatMap(({ barber, slots }) =>
-      slots.slice(0, 1).map((slot) => ({ ...slot, barber: barber.name })),
-    )
-    .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`))
-    .slice(0, 3);
+  const [soonest = null] = team
+    .flatMap(({ slots }) => slots.slice(0, 1))
+    .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
 
   return (
     <>
-      <Navbar />
-      <main className="flex-1">
-        <Hero slots={soonest} />
+      <HomeHeader />
+      <main className="home flex-1">
+        <Hero slot={soonest} />
+        <Perks />
+        <About />
         <Services services={db.services} />
-        <Barbers team={team} />
         <Gallery />
+        <Band />
+        <Barbers team={team} />
       </main>
       <Footer />
-      <BookingBar slot={soonest[0] ?? null} />
+      <BookingTab />
+      <Reveal />
     </>
   );
 }

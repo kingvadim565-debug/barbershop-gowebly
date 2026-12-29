@@ -24,7 +24,7 @@ const SIZES: Record<Size, string> = {
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap select-none " +
+  "inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold whitespace-nowrap select-none " +
   "transition-[color,background-color,border-color,scale] duration-200 active:scale-[0.98] " +
   "disabled:pointer-events-none disabled:opacity-45";
 

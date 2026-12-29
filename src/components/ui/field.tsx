@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full border border-line bg-paper px-4 text-base text-ink " +
+  "w-full rounded-[10px] border border-line bg-paper px-4 text-base text-ink " +
   "placeholder:text-muted/70 transition-colors duration-200 " +
   "hover:border-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10";
 

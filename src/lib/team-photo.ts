@@ -11,15 +11,13 @@ interface Cutout {
   left: number;
   width: number;
   size: [number, number];
-  /** osoby z przodu zasłaniają ramiona tych z tyłu */
-  front: boolean;
 }
 
 const CUTOUTS: Cutout[] = [
-  { photo: "1507003211169", src: "/zdjecia/tomasz.webp", left: -23.9, width: 159.1, size: [907, 986], front: true },
-  { photo: "1618077360395", src: "/zdjecia/marek.webp", left: -26.1, width: 159.1, size: [907, 854], front: false },
-  { photo: "1580489944761", src: "/zdjecia/iga.webp", left: -41, width: 181.4, size: [1034, 994], front: true },
-  { photo: "1500648767791", src: "/zdjecia/kamil.webp", left: -27.7, width: 152.7, size: [871, 890], front: false },
+  { photo: "1507003211169", src: "/zdjecia/tomasz.webp", left: -23.9, width: 159.1, size: [907, 986] },
+  { photo: "1618077360395", src: "/zdjecia/marek.webp", left: -26.1, width: 159.1, size: [907, 854] },
+  { photo: "1580489944761", src: "/zdjecia/iga.webp", left: -41, width: 181.4, size: [1034, 994] },
+  { photo: "1500648767791", src: "/zdjecia/kamil.webp", left: -27.7, width: 152.7, size: [871, 890] },
 ];
 
 export const cutoutOf = (barber: Pick<Barber, "image">) =>
@@ -33,7 +31,3 @@ export function inPhotoOrder(barbers: Barber[]): Barber[] {
   };
   return [...barbers].sort((a, b) => place(a) - place(b));
 }
-
-/** Zdjęcie grupowe ma sens tylko w pełnym składzie, inaczej widać cięcia na ramionach. */
-export const isFullTeam = (barbers: Barber[]) =>
-  barbers.length === CUTOUTS.length && barbers.every(cutoutOf);

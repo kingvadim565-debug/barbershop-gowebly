@@ -56,7 +56,7 @@ export default async function BookingPage({
           />
         </div>
       </main>
-      <Footer booking={false} />
+      <Footer />
     </>
   );
 }

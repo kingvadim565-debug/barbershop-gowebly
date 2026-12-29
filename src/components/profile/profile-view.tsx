@@ -120,7 +120,7 @@ export function ProfileView({
         <div className="flex items-center gap-5">
           <Avatar src={user.image} name={user.name} size={72} className="shrink-0" />
           <div>
-            <h1 className="display text-[1.7rem] leading-none sm:text-5xl">{user.name}</h1>
+            <h1 className="display text-[1.5rem] leading-none sm:text-4xl">{user.name}</h1>
             <p className="mt-3 flex flex-wrap gap-x-4 text-muted">
               {[user.email, user.phone].filter(Boolean).map((contact) => (
                 <span key={contact}>{contact}</span>
@@ -169,7 +169,7 @@ export function ProfileView({
           icon={<Scissors className="size-4" />}
           label="Zrealizowane"
           value={String(completed.length)}
-          hint={`${plural(completed.length, "wizyta", "wizyty", "wizyt")} w Barber Club`}
+          hint={`${plural(completed.length, "wizyta", "wizyty", "wizyt")} w GoWebly Barber`}
         />
         <StatCard
           icon={<Wallet className="size-4" />}

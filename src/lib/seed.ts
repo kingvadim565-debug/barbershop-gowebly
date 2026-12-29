@@ -7,16 +7,15 @@ export const IMAGES = {
   interior: u("1585747860715-2ba37e788b70", "w=2000&q=80&auto=format&fit=crop"),
   chair: u("1512690459411-b9245aed614b", "w=2000&q=80&auto=format&fit=crop"),
   modern: u("1605497788044-5a32c7078486", "w=1600&q=80&auto=format&fit=crop"),
+  shave: u("1596728325488-58c87691e9af", "w=1200&h=800&q=80&auto=format&fit=crop"),
 };
 
-const G = "w=900&h=1125&q=80&auto=format&fit=crop";
+const G = "w=900&h=900&q=80&auto=format&fit=crop";
 
 /** Zdjęcia z jednej pracowni: ciemne tło, ciepłe światło, ten sam format. */
 export const GALLERY: { src: string; label: string }[] = [
   { src: u("1622286342621-4bd786c2447c", G), label: "Strzyżenie nożyczkami z tyłu głowy" },
-  { src: u("1585747860715-2ba37e788b70", G), label: "Fotel barberski pod lampami" },
   { src: u("1605497788044-5a32c7078486", G), label: "Suszenie włosów po strzyżeniu" },
-  { src: u("1596728325488-58c87691e9af", G), label: "Golenie brzytwą w fotelu" },
   { src: u("1567894340315-735d7c361db0", G), label: "Wykańczanie fryzury z rozjaśnionymi końcówkami" },
   { src: u("1493256338651-d82f7acb2b38", G), label: "Cieniowanie karku maszynką" },
   { src: u("1622287162716-f311baa1a2b8", G), label: "Barber w czapce przy pracy" },

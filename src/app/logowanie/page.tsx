@@ -34,7 +34,7 @@ export default async function LoginPage() {
 
         <div className="relative flex h-full flex-col justify-between p-12">
           <Logo className="self-start text-paper" />
-          <h2 className="display max-w-xl text-5xl text-paper xl:text-6xl">
+          <h2 className="display max-w-xl text-3xl text-paper xl:text-4xl">
             Twoje wizyty w jednym miejscu
           </h2>
         </div>

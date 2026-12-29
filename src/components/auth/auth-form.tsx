@@ -67,7 +67,7 @@ export function AuthForm() {
   return (
     <div>
       <div className="mb-7">
-        <h1 className="display text-[2.1rem] sm:text-5xl">
+        <h1 className="display text-[1.75rem] sm:text-4xl">
           {mode === "register" ? "Nowe konto" : "Zaloguj się"}
         </h1>
         <p className="mt-3 text-muted">

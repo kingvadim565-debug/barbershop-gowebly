@@ -306,7 +306,7 @@ function Stepper({
 /** Wygląd karty do wyboru: zaznaczona jest czarna. */
 const option = (selected: boolean) =>
   cn(
-    "border transition-colors duration-200",
+    "rounded-[10px] border transition-colors duration-200",
     selected ? "border-ink bg-ink text-paper" : "border-line hover:border-ink",
   );
 
@@ -331,10 +331,10 @@ function StepServices({
             aria-pressed={value === s.id}
             className={cn(
               option(value === s.id),
-              "grid grid-cols-[5.75rem_minmax(0,1fr)] items-start gap-x-3 p-4 text-left sm:p-5",
+              "grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-x-3 p-4 text-left sm:p-5",
             )}
           >
-            <Money value={s.price} className="text-[2.1rem]" />
+            <Money value={s.price} className="text-[1.625rem]" />
             <span className="-mt-1">
               <span className="block font-bold">{s.name}</span>
               <span
@@ -373,7 +373,7 @@ function StepBarbers({
             key={b.id}
             onClick={() => onChange(b.id)}
             aria-pressed={value === b.id}
-            className={cn(option(value === b.id), "flex flex-col text-left")}
+            className={cn(option(value === b.id), "flex flex-col overflow-hidden text-left")}
           >
             <Portrait
               barber={b}
@@ -576,7 +576,7 @@ function Summary({
 }) {
   return (
     <aside className={cn("lg:sticky lg:top-28 lg:self-start", className)}>
-      <div className="bg-mist p-6">
+      <div className="rounded-[10px] bg-mist p-6">
         <p className="mb-2 text-xl font-bold">Twoja wizyta</p>
 
         <Row icon={<Scissors className="size-4" />} label="Usługa">
@@ -607,7 +607,7 @@ function Summary({
 
         <div className="mt-6 flex items-end justify-between gap-4">
           <span className="text-sm leading-none text-muted">Do zapłaty w salonie</span>
-          {service ? <Money value={service.price} className="text-3xl" /> : "—"}
+          {service ? <Money value={service.price} className="text-2xl" /> : "—"}
         </div>
       </div>
 
@@ -646,13 +646,13 @@ function Confirmation({ booking }: { booking: BookingWithRelations }) {
       transition={{ duration: 0.5, ease: EASE }}
       className="max-w-xl"
     >
-      <h2 className="display text-4xl sm:text-6xl">Termin zaklepany</h2>
+      <h2 className="display text-3xl sm:text-5xl">Termin zaklepany</h2>
       <p className="mt-5 text-lg leading-relaxed text-muted">
         To rezerwacja próbna, nikt jej nie zrealizuje. Numer:{" "}
         <strong className="text-ink">{booking.code}</strong>
       </p>
 
-      <div className="mt-8 bg-mist p-6">
+      <div className="mt-8 rounded-[10px] bg-mist p-6">
         <Row icon={<Scissors className="size-4" />} label="Usługa">
           {booking.service?.name}
         </Row>
@@ -664,7 +664,7 @@ function Confirmation({ booking }: { booking: BookingWithRelations }) {
         </Row>
         <div className="mt-6 flex items-end justify-between gap-4">
           <span className="text-sm leading-none text-muted">Do zapłaty w salonie</span>
-          <Money value={booking.price} className="text-3xl" />
+          <Money value={booking.price} className="text-2xl" />
         </div>
       </div>
 

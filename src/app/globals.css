@@ -1,8 +1,5 @@
 @import "tailwindcss";
 
-/* Okładka w trzech kolumnach mieści się dopiero na szerokim, poziomym ekranie */
-@custom-variant wide (@media (min-width: 800px) and (min-aspect-ratio: 5/4));
-
 @theme {
   --color-paper: #ffffff;
   --color-mist: #f4f4f4;
@@ -16,7 +13,7 @@
   --color-muted: #5a5a5a;
   --color-muted-dark: #a6a6a6;
 
-  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -53,20 +50,20 @@ body {
 
 /* Szeroki, ciężki krój nagłówków */
 @utility display {
-  font-weight: 900;
-  font-stretch: 125%;
+  font-family: var(--font-unbounded), sans-serif;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: -0.03em;
-  line-height: 0.95;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 @utility section-title {
-  font-weight: 900;
-  font-stretch: 125%;
+  font-family: var(--font-unbounded), sans-serif;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: -0.03em;
-  line-height: 0.95;
-  font-size: clamp(2.5rem, 7.4vw, 7.5rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-size: clamp(1.875rem, 4.6vw, 3.25rem);
 }
 
 @utility no-scrollbar {
@@ -79,113 +76,6 @@ body {
 /* Tło ze studia: jaśniejsze za głową, ciemniejsze przy brzegach */
 @utility backdrop {
   background: radial-gradient(90% 90% at 50% 30%, #dcdcdc, #b4b4b4);
-}
-
-/* ---------- Okładka ----------
-   Nazwa jest za postacią, a szary kadr ma dokładnie szerokość zdjęcia. Dzięki temu
-   ręce urwane na brzegach zdjęcia kończą się na krawędzi kadru, a dłoń z niego wystaje. */
-.cover {
-  container-type: inline-size;
-}
-.cover-in {
-  --margin: max(clamp(1rem, 2.3cqw, 2.5rem), (100cqw - 110rem) / 2);
-  --name-top: 4.75rem;
-  --name-gap: 0.625rem;
-  --name-height: calc((100cqw - 2 * var(--margin)) * 0.4204 + var(--name-gap));
-  --person-top: calc(var(--name-top) + var(--name-height) * 0.7);
-  --person-width: 112cqw;
-  --person-left: -7cqw;
-
-  position: relative;
-  height: min(100svh, var(--person-top) + var(--person-width) * 1.329);
-  overflow: clip;
-}
-@media (min-width: 800px) and (min-aspect-ratio: 5/4) {
-  .cover-in {
-    --name-top: 5.25rem;
-    --name-height: calc((100cqw - 2 * var(--margin)) * 0.0989);
-    --person-top: calc(var(--name-top) + var(--name-height) * 0.42);
-    --person-width: max(
-      min(46cqw, 78svh),
-      (max(100svh, 35rem) - var(--person-top)) / 1.329
-    );
-    --person-left: calc(50cqw - var(--person-width) / 2);
-    height: max(100svh, 35rem);
-  }
-}
-.cover-panel {
-  position: absolute;
-  top: calc(var(--person-top) + var(--person-width) * 0.19);
-  left: max(0px, var(--person-left));
-  width: min(100cqw, var(--person-width));
-  bottom: 0;
-}
-.cover-name {
-  position: absolute;
-  top: var(--name-top);
-  inset-inline: var(--margin);
-}
-.cover-person {
-  position: absolute;
-  top: var(--person-top);
-  left: var(--person-left);
-  width: var(--person-width);
-  max-width: none;
-}
-.cover-side {
-  position: absolute;
-  bottom: var(--margin);
-  width: calc((100cqw - var(--person-width)) / 2 - var(--margin) - clamp(1rem, 2cqw, 2rem));
-}
-
-/* ---------- Ruch ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  .cover .letters path {
-    animation: letter-in 900ms var(--ease-out-soft) both;
-    animation-delay: calc(var(--i) * 45ms);
-  }
-  .cover-person {
-    animation: person-in 1100ms var(--ease-out-soft) both;
-  }
-
-  /* Przy przewijaniu nazwa chowa się za głową */
-  @supports (animation-timeline: scroll()) {
-    .cover-name {
-      animation: name-sink linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 60svh;
-    }
-  }
-}
-@keyframes letter-in {
-  from {
-    transform: translateY(105%);
-  }
-}
-@keyframes person-in {
-  from {
-    transform: translateY(5%);
-  }
-}
-@keyframes name-sink {
-  to {
-    transform: translateY(calc(var(--name-height) * 0.8));
-  }
-}
-
-/* Wejście przy przewijaniu. Bez JavaScriptu wszystko widać od razu. */
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  [data-reveal] .letters path,
-  [data-reveal] .rise {
-    transition: transform 1000ms var(--ease-out-soft);
-    transition-delay: calc(var(--i, 0) * 60ms);
-  }
-  [data-reveal]:not([data-seen]) .letters path {
-    transform: translateY(105%);
-  }
-  [data-reveal]:not([data-seen]) .rise {
-    transform: translateY(100%);
-  }
 }
 
 /* ---------- Focus ---------- */
@@ -213,14 +103,9 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 }
 
 /* ---------- Zespół ----------
-   Na dużym ekranie wszyscy stoją na jednym zdjęciu i zachodzą na siebie.
-   Na telefonie każdy ma własny kadr. */
+   Portrety wycięte z tła, każdy we własnym kadrze. */
 .team-figure {
   overflow: hidden;
-}
-/* ten sam odstęp od krawędzi co w reszcie strony */
-.team-text {
-  padding-inline: max(clamp(1rem, 2.3vw, 2.5rem), (100vw - 110rem) / 2) 1rem;
 }
 .team-person {
   position: absolute;
@@ -229,24 +114,4 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   width: calc(var(--width) * 0.74);
   max-width: none;
   height: auto;
-}
-@media (min-width: 1024px) {
-  .is-together .team-figure {
-    overflow: visible;
-    clip-path: inset(-100% -100% 0 -100%);
-  }
-  .is-together .team-person {
-    left: var(--left);
-    width: var(--width);
-  }
-}
-@media (min-width: 1024px) and (hover: hover) {
-  .team-person {
-    transition:
-      filter 400ms,
-      transform 1000ms var(--ease-out-soft);
-  }
-  .is-together:has(.team-member:hover) .team-member:not(:hover) .team-person {
-    filter: brightness(0.5);
-  }
 }

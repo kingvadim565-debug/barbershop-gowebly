@@ -20,16 +20,16 @@ import { useSession } from "@/components/providers/session-provider";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { href: "/#uslugi", label: "Cennik" },
-  { href: "/#barberzy", label: "Barberzy" },
+  { href: "/#uslugi", label: "Usługi" },
   { href: "/#galeria", label: "Galeria" },
+  { href: "/#o-nas", label: "O nas" },
+  { href: "/#barberzy", label: "Barberzy" },
   { href: "/#kontakt", label: "Kontakt" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, isAdmin, logout } = useSession();
-  const [nameGone, setNameGone] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenu, setUserMenu] = useState(false);
@@ -43,19 +43,12 @@ export function Navbar() {
     setUserMenu(false);
   }
 
-  /** Na okładce nazwa zajmuje całą szerokość, więc w pasku pojawia się dopiero po niej. */
-  const onCover = pathname === "/" && !nameGone;
-
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 8);
-      const name = document.getElementById("nazwa");
-      setNameGone(!name || name.getBoundingClientRect().bottom < 64);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -92,26 +85,8 @@ export function Navbar() {
         )}
       >
         <nav className="container-x flex h-16 items-center justify-between gap-4 lg:h-18">
-          <div className="grid items-center lg:flex-1 [&>*]:col-start-1 [&>*]:row-start-1">
-            <Logo
-              inert={onCover}
-              className={cn(
-                "transition-[opacity,translate] duration-300",
-                onCover && "translate-y-2 opacity-0",
-              )}
-            />
-            {pathname === "/" && (
-              <Link
-                href="/#kontakt"
-                inert={!onCover}
-                className={cn(
-                  "flex min-h-11 items-center whitespace-nowrap transition-[opacity,translate] duration-300",
-                  !onCover && "-translate-y-2 opacity-0",
-                )}
-              >
-                Piękna 14, Warszawa
-              </Link>
-            )}
+          <div className="flex items-center lg:flex-1">
+            <Logo />
           </div>
 
           <div className="hidden items-center gap-1 lg:flex">
@@ -127,13 +102,7 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center justify-end gap-2.5 lg:flex-1">
-            {/* Dopóki przycisku nie widać, konto stoi na jego miejscu przy krawędzi */}
-            <div
-              className={cn(
-                "transition-[translate] duration-300 ease-out-soft",
-                onCover && "wide:translate-x-32",
-              )}
-            >
+            <div>
               {user ? (
                 <div className="relative hidden sm:block" ref={userMenuRef}>
                   <button
@@ -211,18 +180,8 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Na okładce i na telefonie przycisk rezerwacji jest już w innym miejscu */}
             {pathname !== "/rezerwacja" && (
-              <ButtonLink
-                href="/rezerwacja"
-                size="sm"
-                inert={onCover}
-                className={cn(
-                  "w-28 transition-opacity!",
-                  pathname === "/" ? "hidden! wide:inline-flex!" : "max-[374px]:hidden!",
-                  onCover && "opacity-0",
-                )}
-              >
+              <ButtonLink href="/rezerwacja" size="sm" className="w-28 max-[374px]:hidden!">
                 Rezerwuj
               </ButtonLink>
             )}
@@ -273,7 +232,7 @@ export function Navbar() {
                   <Link
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    className="display block py-3 text-[2.6rem]"
+                    className="display block py-3 text-[1.75rem]"
                   >
                     {link.label}
                   </Link>
